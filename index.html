@@ -1,0 +1,1592 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game design: Robo Trực Đêm</title><style>body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:#f6f5f1;color:#222;line-height:1.55}
+main{max-width:1100px;margin:0 auto;padding:24px 28px 80px;background:#fff;box-shadow:0 0 0 1px #e6e3da}
+h1{font-size:30px;margin:8px 0 4px}h2{border-bottom:3px solid #5df0ff;padding-bottom:4px;margin-top:46px}h3{margin-top:28px;color:#2d3a52}
+.sub{color:#666;margin-bottom:18px}
+nav.toc{background:#fbf7e6;border:1px solid #eadca0;border-radius:10px;padding:10px 18px}nav.toc ol{columns:2;margin:6px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:14px}th,td{border:1px solid #ddd8c8;padding:5px 8px;vertical-align:top;text-align:left}
+th{background:#2d3a52;color:#fff;font-weight:600}tr:nth-child(even) td{background:#faf9f5}
+table.small{font-size:12.5px}
+figure{margin:14px 0}figure img{max-width:100%;height:auto;border-radius:8px;border:1px solid #ddd;display:block}figcaption{font-size:13px;color:#666;margin-top:4px}
+pre{background:#1e2430;color:#e8e6df;padding:12px 14px;border-radius:8px;overflow:auto;font-size:12.5px;line-height:1.45}
+pre.json{max-height:420px}
+.note{background:#eef5ff;border-left:4px solid #1e88e5;padding:6px 12px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+.box{border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px;min-width:120px;text-align:center;border:2px solid #0002}
+.box small{display:block;font-weight:400;font-size:12px;color:#333}
+.b1{background:#d9f2c7}.b2{background:#fff0a8}.b3{background:#cfd8ee}.b4{background:#ffd9c2}.m1{background:#e7dcf7}.m2{background:#c8eef0}.m3{background:#f8d3de}.m4{background:#e2e2e2}
+.arr{font-size:22px;color:#888}
+svg.chart{width:100%;height:auto;background:#fff;border:1px solid #eee;border-radius:8px}
+code{background:#f1eee4;padding:0 4px;border-radius:4px}
+.shot{position:relative;display:block}.shot img{width:100%}
+.mk{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#e8433a;color:#fff;font:700 14px/26px sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px #0006}
+.mk.warn{background:#f08a24;border-style:dashed;border-radius:6px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.row3 figure{margin:6px 0}
+@media(max-width:700px){.row3{grid-template-columns:1fr}nav.toc ol{columns:1}}
+</style></head><body><main>
+<h1>Game design: Robo Trực Đêm</h1><div class="sub">03/12/2026 · game design + UI/UX · tiếng Anh: Robo Nightshift</div>
+<figure><div class="shot"><img src="img/night_battle.png" alt="Một đợt ở màn 12 (Kho Linh Kiện): robo kỹ sư, công trình cấp 1–2, robot địch và vòng tầm bắn" loading="lazy"></div><figcaption>Một đợt ở màn 12 (Kho Linh Kiện): robo kỹ sư, công trình cấp 1–2, robot địch và vòng tầm bắn</figcaption></figure>
+<nav class="toc"><b>Mục lục</b><ol><li><a href="#tongquan">Tổng quan và phạm vi</a></li><li><a href="#loop">Vòng lặp chính</a></li><li><a href="#combat">Chiến đấu và cơ chế chính</a></li><li><a href="#enemies">Robot địch và animation</a></li><li><a href="#fx">Hiệu ứng (VFX) và phản hồi đòn</a></li><li><a href="#art">Phong cách hình</a></li><li><a href="#audio">Âm thanh</a></li><li><a href="#ftue">Màn đầu (hướng dẫn)</a></li><li><a href="#difficulty">Đợt robot và đường cong độ khó</a></li><li><a href="#economy">Kinh tế và nâng cấp</a></li><li><a href="#meta">Hệ thống meta</a></li><li><a href="#skilltree">Cây kỹ năng</a></li><li><a href="#rewards">Phần thưởng</a></li><li><a href="#shop">Cửa hàng và giá</a></li><li><a href="#uiux">UI/UX từng màn</a></li><li><a href="#lessons">Bài học thiết kế</a></li><li><a href="#src">Nguồn</a></li><li><a href="#json">Game data (JSON)</a></li></ol></nav>
+<section id="tongquan"><h2>1. Tổng quan và phạm vi</h2>
+
+<p><b>Robo Trực Đêm</b> (tiếng Anh: <b>Robo Nightshift</b>) là game thủ thành góc nhìn từ trên xuống, hình vẽ phẳng viền đậm. Người chơi điều khiển một <b>robo kỹ sư</b> đi lại trong một nhà xưởng có tường; súng <b>tự ngắm, tự bắn</b>. Giữa các đợt, robo đứng lên các ô xây để dựng <b>công trình</b> (cổng thép, tấm điện, tấm làm lạnh, tháp laser, pháo plasma, tháp hàn) bằng <b>ốc</b> kiếm trong trận. Robot nổi loạn tìm đường tới robo kỹ sư, phá cổng nếu bị chặn. Sau trận, <b>bánh răng</b> dùng để mở thẻ nâng cấp vĩnh viễn ngẫu nhiên.</p>
+<table class=""><thead><tr><th>Mục</th><th>Giá trị</th></tr></thead><tbody><tr><td>Thể loại</td><td>Thủ thành + bắn tự động (top-down), 1 nhân vật, dựng công trình trên ô cố định</td></tr><tr><td>Nội dung</td><td>25 màn · 5 vùng × 5 màn · màn 1: 5 đợt, màn thường: 8 đợt, màn trùm: 12 đợt · 5 trùm (màn 5, 10, 15, 20, 25) · tổng 217 đợt</td></tr><tr><td>Độ khó</td><td>Thường; Khó mở khi tới màn 15 (robot +15% máu, +40% sát thương), tiến trình Khó tính riêng</td></tr><tr><td>Điều khiển</td><td>WASD / phím mũi tên; cảm ứng: cần điều khiển nổi (bật/tắt trong Cài đặt). P / Esc: tạm dừng</td></tr><tr><td>Kiếm tiền</td><td>Không quảng cáo, không mua bằng tiền thật. Lượt nâng cấp miễn phí nhận khi qua màn trùm lần đầu; đổi vũ khí / đổi bộ thẻ 1 lần miễn phí</td></tr><tr><td>Lưu game</td><td>localStorage <code>robo-truc-dem:save:v1</code> (bánh răng, cấp thẻ, màn đã mở, cài đặt); ngôn ngữ ở <code>robo-truc-dem:lang</code></td></tr><tr><td>Ngôn ngữ</td><td>Tiếng Việt / English, đổi ngay trong Cài đặt, không tải lại trang</td></tr><tr><td>Khung hình</td><td>Ngang, thế giới 840 × 480 px (lưới 35 × 20 ô 24 px), co giãn theo cửa sổ; nút phóng to toàn màn hình</td></tr><tr><td>Công nghệ</td><td>TypeScript + Vite + Phaser 3; hình vẽ bằng Canvas 2D; âm thanh Web Audio tự sinh (không có tệp âm thanh)</td></tr></tbody></table>
+<p>Nguồn: mã nguồn và số liệu của game, bot cân bằng <code>npm run sim</code> và ảnh chụp bản chạy thật (03/12/2026). Số liệu đầy đủ ở <a href="#json">mục Game data (JSON)</a> và tệp <a href="game_data.json">game_data.json</a>.</p></section>
+<section id="loop"><h2>2. Vòng lặp chính</h2>
+
+<div class="flow"><div class="box b1">Xây (giữa đợt)<br><small>đứng yên trên ô xây → dựng / nâng cấp</small></div><div class="arr">→</div><div class="box b2">Bấm CHIẾN! +ốc<br><small>robot ra ngay từ cổng</small></div><div class="arr">→</div><div class="box b3">Chiến đấu<br><small>đi lại kéo robot vào bẫy, súng tự bắn</small></div><div class="arr">→</div><div class="box b4">Sạch đợt → +2·w+1 ốc<br><small>sau đợt 1: chọn vũ khí (1 trong 3)</small></div><div class="arr">↺</div></div>
+<div class="flow"><div class="box m1">Thắng / thua màn<br><small>12 bánh răng × số đợt đã qua</small></div><div class="arr">→</div><div class="box m2">Nâng cấp<br><small>mua thẻ: 20, 35, 50… bánh răng</small></div><div class="arr">→</div><div class="box m3">Chọn 1 trong 3 thẻ<br><small>+4% giáp, +5% sát thương…</small></div><div class="arr">→</div><div class="box m4">Màn tiếp / chơi lại<br><small>25 màn, Khó ở màn 15</small></div><div class="arr">↺</div></div>
+<p class="note">Nhịp đợt: mỗi đợt có 1–6 cổng ra robot (số cổng tăng theo vùng). Mỗi nhóm có thời gian khởi động riêng 0,5–4,5 s rồi ra cách nhau 0.5 s; nhóm sớm nhất luôn ra ngay khi bấm CHIẾN!, trùm chờ 6 s. Đợt kết thúc khi hết robot; giai đoạn xây không giới hạn thời gian. Nghỉ giữa đợt hồi 25% máu. Ốc trong trận không mang ra ngoài.</p></section>
+<section id="combat"><h2>3. Chiến đấu và cơ chế chính</h2>
+
+<p>Robo kỹ sư: 150 máu, tốc độ tối đa 210 px/s, không có kỹ năng chủ động. Súng chỉ khai hoả khi có robot trong tầm, có đường nhìn (tường chặn đạn) và nòng đã quay gần đúng hướng (sai lệch &lt; 0,3 rad). Chí mạng cơ bản 0% / ×1.5 sát thương; thẻ nâng cấp cộng thêm.</p>
+<h3>Luật điều khiển</h3>
+<table class=""><thead><tr><th>Khi nào xét</th><th>Điều kiện</th><th>Kết quả</th></tr></thead><tbody><tr><td>Mỗi tick (1/60 s)</td><td>WASD/mũi tên hoặc cần lệch &gt; 10% bán kính</td><td>Chỉ lấy <b>hướng</b> input; v += 500·k·dt theo hướng, k = clamp(1 − v/210, 0, 0,8); chặn ở 210 px/s</td></tr><tr><td>Mỗi tick</td><td>v &gt; 15</td><td>Hãm trước khi đẩy: v −= 10·v·dt (mất ~63% tốc độ sau 0,1 s) → dừng gọn</td></tr><tr><td>Đo bằng script</td><td>Giữ phím 0,3 s</td><td>≈ 63 px</td></tr><tr><td>Chạm tường / công trình</td><td>Vật cản rắn</td><td>Bị chặn, trượt dọc mép</td></tr><tr><td>Đi vào cổng thép của mình</td><td>Đang chạy về phía cổng</td><td>Nhảy qua trong 0.3 s, nảy cao 12 px, đáp cách mép 3 px</td></tr><tr><td>Giữa đợt</td><td>Đứng trên ô xây, tốc độ &lt; 25 px/s, đủ ốc</td><td>Vòng tiến độ đầy trong 0.65 s → trừ ốc, dựng công trình. Bước ra khỏi ô = huỷ</td></tr><tr><td>Máu về 0</td><td>Lần đầu trong trận</td><td>Bảng “Khởi động lại?”: hồi đầy máu + bất tử 2.5 s, hoặc “Thôi” → THẤT BẠI</td></tr><tr><td>Cần điều khiển (cảm ứng)</td><td>Chạm bất kỳ đâu trên sân</td><td>Cần nổi hiện dưới ngón tay, đi theo ngón; thả tay mờ dần 0,4 s</td></tr></tbody></table>
+<h3>Vũ khí (chọn sau đợt 1 mỗi trận, 3 lựa chọn ngẫu nhiên)</h3>
+<figure><div class="shot" style="max-width:1166px"><img src="img/12_guns.png" alt="Robo kỹ sư và 7 vũ khí" loading="lazy"></div><figcaption>Robo kỹ sư và 7 vũ khí</figcaption></figure>
+<table class="small"><thead><tr><th>Vũ khí</th><th>ST/phát</th><th>Số phát</th><th>Hồi (s)</th><th>Tầm (px)</th><th>Đẩy lùi</th><th>Tia (s)</th><th>Xuyên</th><th>Vùng</th><th>ST/giây</th><th>Mô tả trong game</th></tr></thead><tbody><tr><td><b>Súng Tia</b><br><small>Blaster</small></td><td>220</td><td>1</td><td>0.6</td><td>240</td><td>90</td><td>—</td><td>—</td><td>—</td><td>367</td><td>Nhỏ gọn, bắn đều tay</td></tr><tr><td><b>Súng Chùm</b><br><small>Spread Blaster</small></td><td>85</td><td>5</td><td>1</td><td>190</td><td>45</td><td>—</td><td>—</td><td>—</td><td>425</td><td>Gần là tan cả đám</td></tr><tr><td><b>Súng Ray</b><br><small>Rail Gun</small></td><td>360</td><td>1</td><td>1</td><td>620</td><td>150</td><td>—</td><td>3</td><td>—</td><td>360</td><td>Một phát xuyên ba robot</td></tr><tr><td><b>Súng Xung</b><br><small>Pulse SMG</small></td><td>70</td><td>5</td><td>0.55</td><td>240</td><td>35</td><td>—</td><td>—</td><td>—</td><td>636</td><td>Năm tia xung một loạt</td></tr><tr><td><b>Súng Sét</b><br><small>Arc Gun</small></td><td>30</td><td>1</td><td>1.4</td><td>175</td><td>12</td><td>1.4</td><td>mọi robot trên tia</td><td>—</td><td>150</td><td>Tia điện xuyên cả hàng</td></tr><tr><td><b>Súng Plasma</b><br><small>Plasma Torch</small></td><td>26</td><td>1</td><td>1.5</td><td>165</td><td>0</td><td>1.8</td><td>—</td><td>nón ±24°</td><td>142</td><td>Plasma nung chảy cả cụm</td></tr><tr><td><b>Bệ Tên Lửa</b><br><small>Rocket Pod</small></td><td>220</td><td>1</td><td>1.9</td><td>270</td><td>110</td><td>—</td><td>—</td><td>52 px</td><td>116</td><td>Nổ tung một vùng</td></tr></tbody></table>
+<p>Màn 1 cho sẵn <b>Súng Xung</b>; các màn sau bắt đầu bằng <b>Súng Tia</b> và chọn vũ khí mới sau đợt 1 (đổi bộ 1 lần). Súng tia (Súng Sét, Súng Plasma) gây sát thương mỗi 0.1 s trong suốt thời gian tia; ST/giây của chúng là <i>mỗi robot trúng tia</i>. Bệ Tên Lửa nổ vùng. ST/giây = ST × số phát / thời gian một chu kỳ (chưa tính trượt và chí mạng). Đạn sinh ra đúng ở đầu nòng của hình súng.</p>
+<h3>Công trình</h3>
+<figure><div class="shot" style="max-width:814px"><img src="img/11_traps.png" alt="Công trình cấp 1 và cấp 2 (viền vàng / cổng xanh)" loading="lazy"></div><figcaption>Công trình cấp 1 và cấp 2 (viền vàng / cổng xanh)</figcaption></figure>
+<table class="small"><thead><tr><th>Công trình</th><th>Giá dựng</th><th>Giá nâng</th><th>Máu</th><th>ST</th><th>Tầm (px)</th><th>Phát/chu kỳ</th><th>Giãn phát (s)</th><th>Nạp (s)</th><th>ST/giây</th><th>Cấp 2</th></tr></thead><tbody><tr><td><b>Cổng Thép</b><br><small>chắn đường, robot phải đi vòng hoặc đứng phá</small></td><td>3</td><td>6</td><td>260</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>máu ×2</td></tr><tr><td><b>Tấm Điện</b><br><small>bẫy sàn, chập mạch robot giẫm lên</small></td><td>4</td><td>8</td><td>—</td><td>180</td><td>trên tấm</td><td>4</td><td>0.5</td><td>9</td><td>65,5</td><td>sát thương + ceil(50%)</td></tr><tr><td><b>Tấm Làm Lạnh</b><br><small>bẫy sàn, đóng băng robot</small></td><td>4</td><td>8</td><td>—</td><td>70</td><td>trên tấm</td><td>8</td><td>0.5</td><td>10</td><td>40</td><td>sát thương + ceil(50%); đóng băng 0.7 s/nhịp</td></tr><tr><td><b>Tháp Laser</b><br><small>tự ngắm, bắn tia liên tục</small></td><td>5</td><td>10</td><td>—</td><td>55</td><td>240</td><td>16</td><td>0.2</td><td>6</td><td>95,7</td><td>sát thương + ceil(50%)</td></tr><tr><td><b>Pháo Plasma</b><br><small>bắn cầu plasma nổ vùng</small></td><td>6</td><td>12</td><td>—</td><td>300</td><td>190</td><td>6</td><td>0.3</td><td>9</td><td>166,7</td><td>sát thương + ceil(50%); nổ 44 px</td></tr><tr><td><b>Tháp Hàn</b><br><small>phun lửa hàn hình nón</small></td><td>5</td><td>10</td><td>—</td><td>12</td><td>170</td><td>40</td><td>0.1</td><td>6</td><td>48</td><td>sát thương + ceil(50%)</td></tr></tbody></table>
+<p>Ô xây đặt sẵn theo bản đồ, mỗi ô chỉ cho một loại công trình và mở ở một đợt nhất định (“Có ô xây mới!”). Sau khi dựng, ô nâng cấp có mũi tên hiện cạnh công trình, giá = 2× giá dựng, nâng 1 lần. Cổng thép chặn đường nên robot đổi đường hoặc đứng phá; Bot Ném Ốc ×2, Mũi Khoan ×2.5 sát thương lên công trình.</p></section>
+<section id="enemies"><h2>4. Robot địch và animation</h2>
+
+<figure><div class="shot" style="max-width:872px"><img src="img/10_enemies.png" alt="Robot thường và bản tinh nhuệ (to ×1,45)" loading="lazy"></div><figcaption>Robot thường và bản tinh nhuệ (to ×1,45)</figcaption></figure>
+<figure><div class="shot" style="max-width:1250px"><img src="img/10b_bosses.png" alt="5 trùm và 2 trùm tách ra" loading="lazy"></div><figcaption>5 trùm và 2 trùm tách ra</figcaption></figure>
+<table class="small"><thead><tr><th>Robot</th><th>Từ màn</th><th>Máu</th><th>Tốc độ (px/s)</th><th>ST</th><th>Nhịp đánh (s)</th><th>Tầm (px)</th><th>Bị đẩy lùi</th><th>Hành vi</th></tr></thead><tbody><tr><td><b>Rỉ Sét</b><br><small>Rustbucket</small></td><td>1</td><td>420</td><td>100</td><td>10</td><td>1</td><td>6</td><td>có</td><td>Cận chiến cơ bản, đi thẳng tới robo kỹ sư</td></tr><tr><td><b>Bot Gác</b><br><small>Sentry</small></td><td>1</td><td>440</td><td>100</td><td>8</td><td>1.15</td><td>200</td><td>có</td><td>Đánh xa: bắn tia đỏ</td></tr><tr><td><b>Bánh Xe</b><br><small>Wheelie</small></td><td>1</td><td>430</td><td>150</td><td>10</td><td>0.8</td><td>6</td><td>có</td><td>Chạy bằng bánh xe, nhanh nhất nhóm thường</td></tr><tr><td><b>Bot Ném Ốc</b><br><small>Bolt Lobber</small></td><td>2</td><td>540</td><td>98</td><td>18</td><td>1.5</td><td>170</td><td>có</td><td>Ném ốc nổ vùng 42 px, ×2 sát thương lên công trình</td></tr><tr><td><b>Mũi Khoan</b><br><small>Driller</small></td><td>4</td><td>1.800</td><td>98</td><td>20</td><td>0.8</td><td>8</td><td>không</td><td>Ưu tiên khoan công trình, ×2.5 sát thương lên công trình</td></tr><tr><td><b>Bot Ghép</b><br><small>Splitter</small></td><td>6</td><td>1.800</td><td>100</td><td>18</td><td>1</td><td>6</td><td>không</td><td>Hai thân ghép — hỏng thì tách thành 2 Nửa Ghép</td></tr><tr><td><b>Nửa Ghép</b><br><small>Split Half</small></td><td>—</td><td>600</td><td>112</td><td>10</td><td>1</td><td>6</td><td>có</td><td>Tách ra từ Bot Ghép</td></tr><tr><td><b>Thợ Lắp</b><br><small>Assembler</small></td><td>8</td><td>760</td><td>98</td><td>18</td><td>1.1</td><td>6</td><td>có</td><td>Cứ 5 s lắp thêm 2 Bot Con (khi robo kỹ sư trong 230 px)</td></tr><tr><td><b>Bot Con</b><br><small>Minibot</small></td><td>—</td><td>380</td><td>104</td><td>8</td><td>1</td><td>6</td><td>có</td><td>Do Thợ Lắp tạo ra</td></tr><tr><td><b>Máy Ép</b><br><small>Crusher</small></td><td>5</td><td>7.200</td><td>108</td><td>36</td><td>0.7</td><td>22</td><td>không</td><td>Trùm màn 5 — dậm ép vùng 62 px mỗi 2.6 s (báo trước 0.45 s)</td></tr><tr><td><b>Tháp Rải Đạn</b><br><small>Spray Tower</small></td><td>10</td><td>9.000</td><td>106</td><td>22</td><td>0.9</td><td>200</td><td>không</td><td>Trùm màn 10 — bắn chùm đạn toả</td></tr><tr><td><b>Lò Nung</b><br><small>Furnace</small></td><td>15</td><td>9.000</td><td>92</td><td>24</td><td>1.3</td><td>190</td><td>không</td><td>Trùm màn 15 — thân to, ném ốc lửa nổ vùng lớn</td></tr><tr><td><b>Bộ Đôi Ghép</b><br><small>Duo-Mech</small></td><td>20</td><td>8.800</td><td>106</td><td>28</td><td>0.9</td><td>14</td><td>không</td><td>Trùm màn 20 — hai cỗ máy dính nhau, hỏng thì tách Bot Búa Lớn + Bot Súng Lớn</td></tr><tr><td><b>Bot Búa Lớn</b><br><small>Hammer Mech</small></td><td>—</td><td>3.600</td><td>112</td><td>20</td><td>0.7</td><td>12</td><td>không</td><td>Tách ra từ Bộ Đôi Ghép, đập công trình</td></tr><tr><td><b>Bot Súng Lớn</b><br><small>Gun Mech</small></td><td>—</td><td>3.600</td><td>112</td><td>14</td><td>0.9</td><td>240</td><td>không</td><td>Tách ra từ Bộ Đôi Ghép, bắn xa</td></tr><tr><td><b>Siêu Cỗ Máy</b><br><small>Megaframe</small></td><td>25</td><td>12.500</td><td>114</td><td>36</td><td>0.6</td><td>16</td><td>không</td><td>Trùm màn 25 — lao tới 430 px/s, tối đa 3 lần liền, mỗi 3.2 s</td></tr></tbody></table>
+<p><b>Tinh nhuệ</b>: cùng hình, to ×1.45, máu ×3, sát thương ×1.5, +10 px/s, không bị đẩy lùi; xuất hiện ở nửa sau màn.</p>
+<figure><div class="shot"><img src="img/22_enemy_behavior.png" alt="Mọi loại robot và trùm trong một trận (màn 12, Kho Linh Kiện)" loading="lazy"></div><figcaption>Mọi loại robot và trùm trong một trận (màn 12, Kho Linh Kiện)</figcaption></figure>
+<p class="note">Kinh tế animation: mỗi robot chỉ có 1 hình vẽ Canvas. Cảm giác đi, đánh, trúng đòn đều do tween: nảy/nghiêng khi bước, giật thân khi đánh, nháy trắng khi trúng, số sát thương bay lên, mảnh kim loại + vệt dầu + nổ nhỏ khi hỏng. Trùm có vòng báo trước khi dậm/lao. 16 hình phục vụ toàn bộ 16 loại + bản tinh nhuệ.</p></section>
+<section id="fx"><h2>5. Hiệu ứng (VFX) và phản hồi đòn</h2>
+
+<figure><div class="shot" style="max-width:982px"><img src="img/15_fx_all.png" alt="Các khung hiệu ứng: nổ 9 khung, sóng plasma 7 khung, chớp nòng, đạn, mảnh vỡ, vệt dầu, khói" loading="lazy"></div><figcaption>Các khung hiệu ứng: nổ 9 khung, sóng plasma 7 khung, chớp nòng, đạn, mảnh vỡ, vệt dầu, khói</figcaption></figure>
+<table class=""><thead><tr><th>Lớp</th><th>Hiệu ứng</th><th>Dùng khi</th></tr></thead><tbody><tr><td>Đạn</td><td>Tia xanh, laser đỏ của tháp, tên lửa, cầu plasma tím, đạn đỏ của địch</td><td>Mỗi phát bắn; đạn bám đầu nòng trong 0,08 s đầu cho khớp hình súng</td></tr><tr><td>Nòng</td><td>Chớp nòng 1 khung + giật lùi súng 1–10 px</td><td>Mỗi phát của robo kỹ sư</td></tr><tr><td>Nổ</td><td>9 khung trắng → vàng → cam → nâu</td><td>Robot hỏng, tên lửa, ốc ném, trùm hỏng (nổ to)</td></tr><tr><td>Plasma</td><td>Vòng sóng 7 khung, hạt xanh</td><td>Pháo plasma nổ, Thợ Lắp lắp Bot Con, khởi động lại</td></tr><tr><td>Băng</td><td>Vòng tuyết + robot đứng yên</td><td>Tấm làm lạnh kích hoạt</td></tr><tr><td>Phản hồi</td><td>Số sát thương nổi (chí mạng to, vàng), thanh máu, nháy trắng, rung màn nhẹ khi nổ lớn, khói bụi bước chân</td><td>Mỗi đòn trúng</td></tr><tr><td>Giao diện</td><td>Nút lún khi bấm, thẻ bay vào lần lượt, bảng nảy ra, số thưởng đếm dần, tia sáng xoay khi thắng, tiêu đề rung khi thua</td><td>Sảnh, bảng, màn kết thúc (tắt khi máy bật giảm chuyển động)</td></tr></tbody></table></section>
+<section id="art"><h2>6. Phong cách hình</h2>
+
+<figure><div class="shot" style="max-width:1148px"><img src="img/20_biomes.png" alt="5 vùng (hình đảo trên thẻ chọn màn)" loading="lazy"></div><figcaption>5 vùng (hình đảo trên thẻ chọn màn)</figcaption></figure>
+<table class=""><thead><tr><th>Khía cạnh</th><th>Đặc điểm</th></tr></thead><tbody><tr><td>Khối hình</td><td>Robot “hộp” đầu to, viền nâu đen dày ~2,4 px, mắt LED; đọc rõ ở cỡ 25–40 px</td></tr><tr><td>Màu & chất liệu</td><td>Màu phẳng, 1 mảng sáng + 1 bóng; robot địch mắt đỏ, thân theo vai trò (Bot Gác xanh, Mũi Khoan vàng, Bot Ném Ốc đỏ); robo kỹ sư mắt xanh, thân vàng</td></tr><tr><td>Ánh sáng</td><td>Sân luôn sáng, không làm tối khi đánh — đổi trạng thái bằng HUD (nút CHIẾN!, chữ “Còn n robot”) và nhạc</td></tr><tr><td>Camera</td><td>Cố định toàn xưởng (840×480), không cuộn</td></tr><tr><td>Thế giới</td><td>5 vùng × màu sàn + tường riêng: Xưởng Lắp Ráp (thép xanh), Bãi Phế Liệu (cát gỉ), Kho Linh Kiện (sàn xám), Bể Dầu Thải (sàn tối, vệt dầu), Phòng Máy Lạnh (xanh lạnh); viền sọc vàng đen cảnh báo</td></tr><tr><td>UI</td><td>Nút bo góc dày có gờ, chữ trắng viền đen (Baloo 2); xanh dương = điều hướng, vàng = hành động chính, xanh lá = miễn phí/đổi, đỏ = trùm/rủi ro</td></tr><tr><td>Tài nguyên</td><td>Toàn bộ hình vẽ bằng Canvas 2D lúc chạy (×3 cho sân, ×10 cho ảnh giao diện), không có tệp ảnh; build 1 tệp ≈127 KB</td></tr></tbody></table></section>
+<section id="audio"><h2>7. Âm thanh</h2>
+
+<table class=""><thead><tr><th>Nhạc</th><th>Dùng ở</th><th>Cấu tạo</th><th>Độ lớn</th></tr></thead><tbody><tr><td>Sảnh</td><td>Sảnh, Nâng cấp</td><td>Arpeggio sóng vuông La thứ, nhịp 150 ms/bước, nền sawtooth 110 Hz</td><td>nhỏ (0,018)</td></tr><tr><td>Trận</td><td>Trong trận</td><td>Giai điệu 16 bước + bass sawtooth chạy móc + trống tiếng ồn mỗi 4 bước</td><td>to hơn ~3× (0,025–0,07)</td></tr></tbody></table>
+<table class=""><thead><tr><th>Nhóm SFX</th><th>Âm (tự sinh bằng Web Audio)</th></tr></thead><tbody><tr><td>Súng</td><td>7 tiếng riêng: tia (1400→320 Hz), chùm (ồn + sawtooth), ray (2200→140 Hz), xung, sét (tia 0,5 s), plasma (ồn 0,9 s), tên lửa</td></tr><tr><td>Trúng & hỏng</td><td>Leng keng kim loại khi trúng, rắc + hạ áp khi robot hỏng, nổ trầm, chập điện, đóng băng</td></tr><tr><td>Xây & tiền</td><td>Cờ-lê lách cách + động cơ quay lên khi xây, hợp âm đi lên khi nâng cấp, “ting” ốc</td></tr><tr><td>Trận</td><td>Còi báo động đầu đợt, hồi chuông sạch đợt, gầm + còi khi trùm ra, nhạc thắng / thua</td></tr><tr><td>UI</td><td>Click, từ chối (2 tiếng trầm), lật thẻ, vút, tích khi đếm thưởng, nhảy qua cổng</td></tr></tbody></table>
+<p>Không có tệp âm thanh: 25+ hiệu ứng tạo từ oscillator + tiếng ồn lọc, có giới hạn số lần phát/giây cho tiếng lặp (bắn, trúng). Nhạc và âm bật/tắt riêng.</p></section>
+<section id="ftue"><h2>8. Màn đầu (hướng dẫn)</h2>
+
+<div class="flow"><div class="box b1">Màn 1, đợt 1<br><small>chữ WASD / mũi tên + mũi tên chỉ ô cổng thép (3 ốc)</small></div><div class="arr">→</div><div class="box b2">Dựng cổng thép<br><small>nút CHIẾN! mới hiện ra</small></div><div class="arr">→</div><div class="box b3">Đợt 1: chỉ Rỉ Sét<br><small>Súng Xung cho sẵn</small></div><div class="arr">→</div><div class="box b4">Đợt 2: tháp laser<br><small>“Đứng đây để mua tháp laser”</small></div><div class="arr">→</div><div class="box m1">Đợt 3–5<br><small>tấm điện, tháp thứ hai; ô nâng cấp mở ở cuối</small></div><div class="arr">→</div><div class="box m2">CHIẾN THẮNG 60 bánh răng<br><small>→ Nâng cấp: thẻ đầu 20</small></div></div>
+<div class="row3"><figure><div class="shot"><img src="img/ftue1_move.png" alt="Bước 1: phím di chuyển + ô cổng thép" loading="lazy"></div><figcaption>Bước 1: phím di chuyển + ô cổng thép</figcaption></figure><figure><div class="shot"><img src="img/ftue2_chien.png" alt="Bước 2: dựng xong → nút CHIẾN!" loading="lazy"></div><figcaption>Bước 2: dựng xong → nút CHIẾN!</figcaption></figure><figure><div class="shot"><img src="img/ftue3_thaplaser.png" alt="Bước 3: ô tháp laser mới mở" loading="lazy"></div><figcaption>Bước 3: ô tháp laser mới mở</figcaption></figure></div>
+<figure><div class="shot"><img src="img/ftue_battle.png" alt="Đợt đầu: robot ra ngay khi bấm CHIẾN!" loading="lazy"></div><figcaption>Đợt đầu: robot ra ngay khi bấm CHIẾN!</figcaption></figure>
+<table class=""><thead><tr><th>Ô xây màn 1</th><th>Mở ở đợt</th><th>Giá</th></tr></thead><tbody><tr><td>Cổng Thép</td><td>1</td><td>3</td></tr><tr><td>Tháp Laser</td><td>2</td><td>5</td></tr><tr><td>Tấm Điện</td><td>3</td><td>4</td></tr><tr><td>Tháp Laser</td><td>4</td><td>5</td></tr></tbody></table>
+<p>Màn 1 luôn bù đủ ốc cho các ô vừa mở (không thể kẹt vì thiếu tiền), ô nâng cấp chỉ mở ở đợt cuối. Thua vẫn được 12 bánh răng mỗi đợt đã qua — đủ mua thẻ đầu (20) sau 2 đợt, nên vòng nâng cấp được dạy ngay cả khi thất bại. Bot cân bằng: cả bot giỏi và bot yếu đều thắng màn 1 ngay lần đầu.</p></section>
+<section id="difficulty"><h2>9. Đợt robot và đường cong độ khó</h2>
+
+<p>Số robot mỗi màn theo loại (sinh tất định từ ngân sách điểm mỗi đợt: <code>(2 + 1,3·w + 0,075·màn·w + 0,4·màn)</code>, màn trùm ×0,85; mỗi loại robot có “giá” điểm, tinh nhuệ ×5).</p>
+<svg class="chart" viewBox="0 0 1000 356" role="img" aria-label="Số robot mỗi màn theo loại"><line x1="46" x2="990" y1="296" y2="296" stroke="#eee"/><text x="40" y="300" font-size="11" text-anchor="end" fill="#777">0</text><line x1="46" x2="990" y1="239.6" y2="239.6" stroke="#eee"/><text x="40" y="243.6" font-size="11" text-anchor="end" fill="#777">50</text><line x1="46" x2="990" y1="183.2" y2="183.2" stroke="#eee"/><text x="40" y="187.2" font-size="11" text-anchor="end" fill="#777">100</text><line x1="46" x2="990" y1="126.80000000000001" y2="126.80000000000001" stroke="#eee"/><text x="40" y="130.8" font-size="11" text-anchor="end" fill="#777">150</text><line x1="46" x2="990" y1="70.39999999999998" y2="70.39999999999998" stroke="#eee"/><text x="40" y="74.39999999999998" font-size="11" text-anchor="end" fill="#777">200</text><line x1="46" x2="990" y1="14" y2="14" stroke="#eee"/><text x="40" y="18" font-size="11" text-anchor="end" fill="#777">250</text><rect x="49" y="284.72" width="31.759999999999998" height="11.279999999999973" fill="#9aa3ad"><title>Màn 1 · Rỉ Sét: 10</title></rect><rect x="49" y="280.208" width="31.759999999999998" height="4.5120000000000005" fill="#3c7fc4"><title>Màn 1 · Bot Gác: 4</title></rect><rect x="49" y="272.312" width="31.759999999999998" height="7.896000000000015" fill="#f2b51a"><title>Màn 1 · Bánh Xe: 7</title></rect><rect x="49" y="271.184" width="31.759999999999998" height="1.127999999999986" fill="#333"><title>Màn 1 · Tinh nhuệ/Trùm: 1</title></rect><text x="64.88" y="267.184" font-size="10" text-anchor="middle" fill="#444">22</text><text x="64.88" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">1</text><rect x="86.75999999999999" y="259.904" width="31.759999999999998" height="36.096000000000004" fill="#9aa3ad"><title>Màn 2 · Rỉ Sét: 32</title></rect><rect x="86.75999999999999" y="250.88" width="31.759999999999998" height="9.024000000000001" fill="#3c7fc4"><title>Màn 2 · Bot Gác: 8</title></rect><rect x="86.75999999999999" y="248.624" width="31.759999999999998" height="2.2560000000000002" fill="#f2b51a"><title>Màn 2 · Bánh Xe: 2</title></rect><rect x="86.75999999999999" y="242.984" width="31.759999999999998" height="5.639999999999986" fill="#e8433a"><title>Màn 2 · Bot Ném Ốc: 5</title></rect><rect x="86.75999999999999" y="240.728" width="31.759999999999998" height="2.2560000000000002" fill="#333"><title>Màn 2 · Tinh nhuệ/Trùm: 2</title></rect><text x="102.63999999999999" y="236.728" font-size="10" text-anchor="middle" fill="#444">49</text><text x="102.63999999999999" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">2</text><rect x="124.52" y="242.984" width="31.759999999999998" height="53.01599999999999" fill="#9aa3ad"><title>Màn 3 · Rỉ Sét: 47</title></rect><rect x="124.52" y="235.088" width="31.759999999999998" height="7.896000000000015" fill="#3c7fc4"><title>Màn 3 · Bot Gác: 7</title></rect><rect x="124.52" y="228.32" width="31.759999999999998" height="6.768000000000001" fill="#f2b51a"><title>Màn 3 · Bánh Xe: 6</title></rect><rect x="124.52" y="224.93599999999998" width="31.759999999999998" height="3.3840000000000146" fill="#e8433a"><title>Màn 3 · Bot Ném Ốc: 3</title></rect><rect x="124.52" y="223.808" width="31.759999999999998" height="1.127999999999986" fill="#333"><title>Màn 3 · Tinh nhuệ/Trùm: 1</title></rect><text x="140.4" y="219.808" font-size="10" text-anchor="middle" fill="#444">64</text><text x="140.4" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">3</text><rect x="162.28" y="259.904" width="31.759999999999998" height="36.096000000000004" fill="#9aa3ad"><title>Màn 4 · Rỉ Sét: 32</title></rect><rect x="162.28" y="255.392" width="31.759999999999998" height="4.5120000000000005" fill="#3c7fc4"><title>Màn 4 · Bot Gác: 4</title></rect><rect x="162.28" y="253.136" width="31.759999999999998" height="2.2560000000000002" fill="#f2b51a"><title>Màn 4 · Bánh Xe: 2</title></rect><rect x="162.28" y="242.984" width="31.759999999999998" height="10.151999999999987" fill="#e8433a"><title>Màn 4 · Bot Ném Ốc: 9</title></rect><rect x="162.28" y="241.856" width="31.759999999999998" height="1.1280000000000143" fill="#f08a24"><title>Màn 4 · Mũi Khoan: 1</title></rect><rect x="162.28" y="239.6" width="31.759999999999998" height="2.2560000000000002" fill="#333"><title>Màn 4 · Tinh nhuệ/Trùm: 2</title></rect><text x="178.16" y="235.6" font-size="10" text-anchor="middle" fill="#444">50</text><text x="178.16" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">4</text><rect x="200.04" y="187.712" width="31.759999999999998" height="108.28800000000001" fill="#9aa3ad"><title>Màn 5 · Rỉ Sét: 96</title></rect><rect x="200.04" y="178.688" width="31.759999999999998" height="9.024000000000001" fill="#3c7fc4"><title>Màn 5 · Bot Gác: 8</title></rect><rect x="200.04" y="157.256" width="31.759999999999998" height="21.431999999999988" fill="#f2b51a"><title>Màn 5 · Bánh Xe: 19</title></rect><rect x="200.04" y="152.744" width="31.759999999999998" height="4.5120000000000005" fill="#e8433a"><title>Màn 5 · Bot Ném Ốc: 4</title></rect><rect x="200.04" y="150.488" width="31.759999999999998" height="2.2560000000000002" fill="#333"><title>Màn 5 · Tinh nhuệ/Trùm: 2</title></rect><text x="215.92" y="146.488" font-size="10" text-anchor="middle" fill="#444">129</text><text x="215.92" y="310" font-size="11" text-anchor="middle" fill="#c0392b" font-weight="700">5</text><rect x="237.79999999999998" y="256.52" width="31.759999999999998" height="39.48000000000002" fill="#9aa3ad"><title>Màn 6 · Rỉ Sét: 35</title></rect><rect x="237.79999999999998" y="253.136" width="31.759999999999998" height="3.383999999999986" fill="#3c7fc4"><title>Màn 6 · Bot Gác: 3</title></rect><rect x="237.79999999999998" y="237.344" width="31.759999999999998" height="15.792000000000002" fill="#f2b51a"><title>Màn 6 · Bánh Xe: 14</title></rect><rect x="237.79999999999998" y="233.96" width="31.759999999999998" height="3.383999999999986" fill="#e8433a"><title>Màn 6 · Bot Ném Ốc: 3</title></rect><rect x="237.79999999999998" y="231.704" width="31.759999999999998" height="2.2560000000000002" fill="#f08a24"><title>Màn 6 · Mũi Khoan: 2</title></rect><rect x="237.79999999999998" y="230.576" width="31.759999999999998" height="1.1280000000000143" fill="#b45ae8"><title>Màn 6 · Bot Ghép: 1</title></rect><rect x="237.79999999999998" y="228.32" width="31.759999999999998" height="2.2560000000000002" fill="#333"><title>Màn 6 · Tinh nhuệ/Trùm: 2</title></rect><text x="253.67999999999998" y="224.32" font-size="10" text-anchor="middle" fill="#444">60</text><text x="253.67999999999998" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">6</text><rect x="275.56" y="264.416" width="31.759999999999998" height="31.584000000000003" fill="#9aa3ad"><title>Màn 7 · Rỉ Sét: 28</title></rect><rect x="275.56" y="254.264" width="31.759999999999998" height="10.151999999999987" fill="#3c7fc4"><title>Màn 7 · Bot Gác: 9</title></rect><rect x="275.56" y="235.088" width="31.759999999999998" height="19.176000000000016" fill="#f2b51a"><title>Màn 7 · Bánh Xe: 17</title></rect><rect x="275.56" y="231.704" width="31.759999999999998" height="3.383999999999986" fill="#e8433a"><title>Màn 7 · Bot Ném Ốc: 3</title></rect><rect x="275.56" y="229.448" width="31.759999999999998" height="2.2560000000000002" fill="#333"><title>Màn 7 · Tinh nhuệ/Trùm: 2</title></rect><text x="291.44" y="225.448" font-size="10" text-anchor="middle" fill="#444">59</text><text x="291.44" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">7</text><rect x="313.32" y="240.728" width="31.759999999999998" height="55.27199999999999" fill="#9aa3ad"><title>Màn 8 · Rỉ Sét: 49</title></rect><rect x="313.32" y="231.704" width="31.759999999999998" height="9.024000000000001" fill="#3c7fc4"><title>Màn 8 · Bot Gác: 8</title></rect><rect x="313.32" y="222.68" width="31.759999999999998" height="9.024000000000001" fill="#f2b51a"><title>Màn 8 · Bánh Xe: 8</title></rect><rect x="313.32" y="219.296" width="31.759999999999998" height="3.3840000000000146" fill="#e8433a"><title>Màn 8 · Bot Ném Ốc: 3</title></rect><rect x="313.32" y="218.168" width="31.759999999999998" height="1.127999999999986" fill="#f08a24"><title>Màn 8 · Mũi Khoan: 1</title></rect><rect x="313.32" y="217.04" width="31.759999999999998" height="1.1280000000000143" fill="#b45ae8"><title>Màn 8 · Bot Ghép: 1</title></rect><rect x="313.32" y="214.784" width="31.759999999999998" height="2.2560000000000002" fill="#3fbf8a"><title>Màn 8 · Thợ Lắp: 2</title></rect><rect x="313.32" y="212.52800000000002" width="31.759999999999998" height="2.255999999999972" fill="#333"><title>Màn 8 · Tinh nhuệ/Trùm: 2</title></rect><text x="329.2" y="208.52800000000002" font-size="10" text-anchor="middle" fill="#444">74</text><text x="329.2" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">8</text><rect x="351.08" y="254.264" width="31.759999999999998" height="41.73599999999999" fill="#9aa3ad"><title>Màn 9 · Rỉ Sét: 37</title></rect><rect x="351.08" y="245.24" width="31.759999999999998" height="9.024000000000001" fill="#3c7fc4"><title>Màn 9 · Bot Gác: 8</title></rect><rect x="351.08" y="214.784" width="31.759999999999998" height="30.456000000000017" fill="#f2b51a"><title>Màn 9 · Bánh Xe: 27</title></rect><rect x="351.08" y="210.272" width="31.759999999999998" height="4.5120000000000005" fill="#e8433a"><title>Màn 9 · Bot Ném Ốc: 4</title></rect><rect x="351.08" y="208.01600000000002" width="31.759999999999998" height="2.255999999999972" fill="#f08a24"><title>Màn 9 · Mũi Khoan: 2</title></rect><rect x="351.08" y="205.76" width="31.759999999999998" height="2.2560000000000286" fill="#333"><title>Màn 9 · Tinh nhuệ/Trùm: 2</title></rect><text x="366.96" y="201.76" font-size="10" text-anchor="middle" fill="#444">80</text><text x="366.96" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">9</text><rect x="388.84" y="205.76" width="31.759999999999998" height="90.24000000000001" fill="#9aa3ad"><title>Màn 10 · Rỉ Sét: 80</title></rect><rect x="388.84" y="201.248" width="31.759999999999998" height="4.5120000000000005" fill="#3c7fc4"><title>Màn 10 · Bot Gác: 4</title></rect><rect x="388.84" y="145.976" width="31.759999999999998" height="55.27199999999999" fill="#f2b51a"><title>Màn 10 · Bánh Xe: 49</title></rect><rect x="388.84" y="136.95200000000003" width="31.759999999999998" height="9.023999999999972" fill="#e8433a"><title>Màn 10 · Bot Ném Ốc: 8</title></rect><rect x="388.84" y="135.824" width="31.759999999999998" height="1.1280000000000143" fill="#b45ae8"><title>Màn 10 · Bot Ghép: 1</title></rect><rect x="388.84" y="131.312" width="31.759999999999998" height="4.5120000000000005" fill="#3fbf8a"><title>Màn 10 · Thợ Lắp: 4</title></rect><rect x="388.84" y="129.056" width="31.759999999999998" height="2.2560000000000002" fill="#333"><title>Màn 10 · Tinh nhuệ/Trùm: 2</title></rect><text x="404.71999999999997" y="125.05600000000001" font-size="10" text-anchor="middle" fill="#444">148</text><text x="404.71999999999997" y="310" font-size="11" text-anchor="middle" fill="#c0392b" font-weight="700">10</text><rect x="426.59999999999997" y="236.216" width="31.759999999999998" height="59.78399999999999" fill="#9aa3ad"><title>Màn 11 · Rỉ Sét: 53</title></rect><rect x="426.59999999999997" y="229.448" width="31.759999999999998" height="6.768000000000001" fill="#3c7fc4"><title>Màn 11 · Bot Gác: 6</title></rect><rect x="426.59999999999997" y="221.552" width="31.759999999999998" height="7.896000000000015" fill="#f2b51a"><title>Màn 11 · Bánh Xe: 7</title></rect><rect x="426.59999999999997" y="217.04" width="31.759999999999998" height="4.5120000000000005" fill="#e8433a"><title>Màn 11 · Bot Ném Ốc: 4</title></rect><rect x="426.59999999999997" y="215.912" width="31.759999999999998" height="1.127999999999986" fill="#f08a24"><title>Màn 11 · Mũi Khoan: 1</title></rect><rect x="426.59999999999997" y="208.01600000000002" width="31.759999999999998" height="7.895999999999987" fill="#3fbf8a"><title>Màn 11 · Thợ Lắp: 7</title></rect><rect x="426.59999999999997" y="204.632" width="31.759999999999998" height="3.3840000000000146" fill="#333"><title>Màn 11 · Tinh nhuệ/Trùm: 3</title></rect><text x="442.47999999999996" y="200.632" font-size="10" text-anchor="middle" fill="#444">81</text><text x="442.47999999999996" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">11</text><rect x="464.35999999999996" y="218.168" width="31.759999999999998" height="77.832" fill="#9aa3ad"><title>Màn 12 · Rỉ Sét: 69</title></rect><rect x="464.35999999999996" y="204.632" width="31.759999999999998" height="13.536000000000001" fill="#3c7fc4"><title>Màn 12 · Bot Gác: 12</title></rect><rect x="464.35999999999996" y="189.96800000000002" width="31.759999999999998" height="14.663999999999987" fill="#f2b51a"><title>Màn 12 · Bánh Xe: 13</title></rect><rect x="464.35999999999996" y="187.712" width="31.759999999999998" height="2.2560000000000286" fill="#e8433a"><title>Màn 12 · Bot Ném Ốc: 2</title></rect><rect x="464.35999999999996" y="186.584" width="31.759999999999998" height="1.127999999999986" fill="#f08a24"><title>Màn 12 · Mũi Khoan: 1</title></rect><rect x="464.35999999999996" y="184.32799999999997" width="31.759999999999998" height="2.2560000000000286" fill="#b45ae8"><title>Màn 12 · Bot Ghép: 2</title></rect><rect x="464.35999999999996" y="183.2" width="31.759999999999998" height="1.127999999999986" fill="#333"><title>Màn 12 · Tinh nhuệ/Trùm: 1</title></rect><text x="480.23999999999995" y="179.2" font-size="10" text-anchor="middle" fill="#444">100</text><text x="480.23999999999995" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">12</text><rect x="502.12" y="238.472" width="31.759999999999998" height="57.52799999999999" fill="#9aa3ad"><title>Màn 13 · Rỉ Sét: 51</title></rect><rect x="502.12" y="235.088" width="31.759999999999998" height="3.3840000000000146" fill="#3c7fc4"><title>Màn 13 · Bot Gác: 3</title></rect><rect x="502.12" y="214.784" width="31.759999999999998" height="20.304000000000002" fill="#f2b51a"><title>Màn 13 · Bánh Xe: 18</title></rect><rect x="502.12" y="209.144" width="31.759999999999998" height="5.639999999999986" fill="#e8433a"><title>Màn 13 · Bot Ném Ốc: 5</title></rect><rect x="502.12" y="206.888" width="31.759999999999998" height="2.2560000000000002" fill="#f08a24"><title>Màn 13 · Mũi Khoan: 2</title></rect><rect x="502.12" y="205.76" width="31.759999999999998" height="1.1280000000000143" fill="#3fbf8a"><title>Màn 13 · Thợ Lắp: 1</title></rect><rect x="502.12" y="201.248" width="31.759999999999998" height="4.5120000000000005" fill="#333"><title>Màn 13 · Tinh nhuệ/Trùm: 4</title></rect><text x="518" y="197.248" font-size="10" text-anchor="middle" fill="#444">84</text><text x="518" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">13</text><rect x="539.88" y="210.272" width="31.759999999999998" height="85.72800000000001" fill="#9aa3ad"><title>Màn 14 · Rỉ Sét: 76</title></rect><rect x="539.88" y="197.864" width="31.759999999999998" height="12.407999999999987" fill="#3c7fc4"><title>Màn 14 · Bot Gác: 11</title></rect><rect x="539.88" y="193.352" width="31.759999999999998" height="4.5120000000000005" fill="#f2b51a"><title>Màn 14 · Bánh Xe: 4</title></rect><rect x="539.88" y="187.712" width="31.759999999999998" height="5.640000000000015" fill="#e8433a"><title>Màn 14 · Bot Ném Ốc: 5</title></rect><rect x="539.88" y="186.584" width="31.759999999999998" height="1.127999999999986" fill="#f08a24"><title>Màn 14 · Mũi Khoan: 1</title></rect><rect x="539.88" y="183.2" width="31.759999999999998" height="3.3840000000000146" fill="#333"><title>Màn 14 · Tinh nhuệ/Trùm: 3</title></rect><text x="555.76" y="179.2" font-size="10" text-anchor="middle" fill="#444">100</text><text x="555.76" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">14</text><rect x="577.64" y="186.584" width="31.759999999999998" height="109.416" fill="#9aa3ad"><title>Màn 15 · Rỉ Sét: 97</title></rect><rect x="577.64" y="177.56" width="31.759999999999998" height="9.024000000000001" fill="#3c7fc4"><title>Màn 15 · Bot Gác: 8</title></rect><rect x="577.64" y="156.12800000000001" width="31.759999999999998" height="21.431999999999988" fill="#f2b51a"><title>Màn 15 · Bánh Xe: 19</title></rect><rect x="577.64" y="144.84799999999998" width="31.759999999999998" height="11.28000000000003" fill="#e8433a"><title>Màn 15 · Bot Ném Ốc: 10</title></rect><rect x="577.64" y="141.464" width="31.759999999999998" height="3.383999999999986" fill="#f08a24"><title>Màn 15 · Mũi Khoan: 3</title></rect><rect x="577.64" y="136.95200000000003" width="31.759999999999998" height="4.511999999999972" fill="#b45ae8"><title>Màn 15 · Bot Ghép: 4</title></rect><rect x="577.64" y="135.824" width="31.759999999999998" height="1.1280000000000143" fill="#3fbf8a"><title>Màn 15 · Thợ Lắp: 1</title></rect><rect x="577.64" y="131.312" width="31.759999999999998" height="4.5120000000000005" fill="#333"><title>Màn 15 · Tinh nhuệ/Trùm: 4</title></rect><text x="593.52" y="127.31200000000001" font-size="10" text-anchor="middle" fill="#444">146</text><text x="593.52" y="310" font-size="11" text-anchor="middle" fill="#c0392b" font-weight="700">15</text><rect x="615.4" y="208.01600000000002" width="31.759999999999998" height="87.98399999999998" fill="#9aa3ad"><title>Màn 16 · Rỉ Sét: 78</title></rect><rect x="615.4" y="202.37599999999998" width="31.759999999999998" height="5.640000000000043" fill="#3c7fc4"><title>Màn 16 · Bot Gác: 5</title></rect><rect x="615.4" y="194.48000000000002" width="31.759999999999998" height="7.895999999999958" fill="#f2b51a"><title>Màn 16 · Bánh Xe: 7</title></rect><rect x="615.4" y="188.84" width="31.759999999999998" height="5.640000000000015" fill="#e8433a"><title>Màn 16 · Bot Ném Ốc: 5</title></rect><rect x="615.4" y="187.712" width="31.759999999999998" height="1.1280000000000143" fill="#b45ae8"><title>Màn 16 · Bot Ghép: 1</title></rect><rect x="615.4" y="184.32799999999997" width="31.759999999999998" height="3.3840000000000146" fill="#333"><title>Màn 16 · Tinh nhuệ/Trùm: 3</title></rect><text x="631.28" y="180.32799999999997" font-size="10" text-anchor="middle" fill="#444">99</text><text x="631.28" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">16</text><rect x="653.16" y="192.224" width="31.759999999999998" height="103.77600000000001" fill="#9aa3ad"><title>Màn 17 · Rỉ Sét: 92</title></rect><rect x="653.16" y="188.84" width="31.759999999999998" height="3.383999999999986" fill="#3c7fc4"><title>Màn 17 · Bot Gác: 3</title></rect><rect x="653.16" y="177.56" width="31.759999999999998" height="11.280000000000001" fill="#f2b51a"><title>Màn 17 · Bánh Xe: 10</title></rect><rect x="653.16" y="173.048" width="31.759999999999998" height="4.5120000000000005" fill="#f08a24"><title>Màn 17 · Mũi Khoan: 4</title></rect><rect x="653.16" y="169.664" width="31.759999999999998" height="3.3840000000000146" fill="#333"><title>Màn 17 · Tinh nhuệ/Trùm: 3</title></rect><text x="669.04" y="165.664" font-size="10" text-anchor="middle" fill="#444">112</text><text x="669.04" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">17</text><rect x="690.92" y="224.93599999999998" width="31.759999999999998" height="71.06400000000002" fill="#9aa3ad"><title>Màn 18 · Rỉ Sét: 63</title></rect><rect x="690.92" y="209.144" width="31.759999999999998" height="15.791999999999973" fill="#3c7fc4"><title>Màn 18 · Bot Gác: 14</title></rect><rect x="690.92" y="187.712" width="31.759999999999998" height="21.432000000000016" fill="#f2b51a"><title>Màn 18 · Bánh Xe: 19</title></rect><rect x="690.92" y="177.56" width="31.759999999999998" height="10.151999999999987" fill="#e8433a"><title>Màn 18 · Bot Ném Ốc: 9</title></rect><rect x="690.92" y="175.304" width="31.759999999999998" height="2.2560000000000002" fill="#f08a24"><title>Màn 18 · Mũi Khoan: 2</title></rect><rect x="690.92" y="169.664" width="31.759999999999998" height="5.640000000000015" fill="#b45ae8"><title>Màn 18 · Bot Ghép: 5</title></rect><rect x="690.92" y="168.536" width="31.759999999999998" height="1.127999999999986" fill="#3fbf8a"><title>Màn 18 · Thợ Lắp: 1</title></rect><rect x="690.92" y="167.408" width="31.759999999999998" height="1.1280000000000143" fill="#333"><title>Màn 18 · Tinh nhuệ/Trùm: 1</title></rect><text x="706.8" y="163.408" font-size="10" text-anchor="middle" fill="#444">114</text><text x="706.8" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">18</text><rect x="728.68" y="219.296" width="31.759999999999998" height="76.70400000000001" fill="#9aa3ad"><title>Màn 19 · Rỉ Sét: 68</title></rect><rect x="728.68" y="210.272" width="31.759999999999998" height="9.024000000000001" fill="#3c7fc4"><title>Màn 19 · Bot Gác: 8</title></rect><rect x="728.68" y="171.92000000000002" width="31.759999999999998" height="38.351999999999975" fill="#f2b51a"><title>Màn 19 · Bánh Xe: 34</title></rect><rect x="728.68" y="165.152" width="31.759999999999998" height="6.768000000000029" fill="#e8433a"><title>Màn 19 · Bot Ném Ốc: 6</title></rect><rect x="728.68" y="164.024" width="31.759999999999998" height="1.127999999999986" fill="#f08a24"><title>Màn 19 · Mũi Khoan: 1</title></rect><rect x="728.68" y="161.768" width="31.759999999999998" height="2.2560000000000002" fill="#b45ae8"><title>Màn 19 · Bot Ghép: 2</title></rect><rect x="728.68" y="159.512" width="31.759999999999998" height="2.2560000000000002" fill="#333"><title>Màn 19 · Tinh nhuệ/Trùm: 2</title></rect><text x="744.56" y="155.512" font-size="10" text-anchor="middle" fill="#444">121</text><text x="744.56" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">19</text><rect x="766.4399999999999" y="156.12800000000001" width="31.759999999999998" height="139.87199999999999" fill="#9aa3ad"><title>Màn 20 · Rỉ Sét: 124</title></rect><rect x="766.4399999999999" y="142.59199999999998" width="31.759999999999998" height="13.53600000000003" fill="#3c7fc4"><title>Màn 20 · Bot Gác: 12</title></rect><rect x="766.4399999999999" y="95.21600000000001" width="31.759999999999998" height="47.375999999999976" fill="#f2b51a"><title>Màn 20 · Bánh Xe: 42</title></rect><rect x="766.4399999999999" y="85.064" width="31.759999999999998" height="10.152000000000015" fill="#e8433a"><title>Màn 20 · Bot Ném Ốc: 9</title></rect><rect x="766.4399999999999" y="83.936" width="31.759999999999998" height="1.127999999999986" fill="#b45ae8"><title>Màn 20 · Bot Ghép: 1</title></rect><rect x="766.4399999999999" y="82.80799999999999" width="31.759999999999998" height="1.1280000000000143" fill="#3fbf8a"><title>Màn 20 · Thợ Lắp: 1</title></rect><rect x="766.4399999999999" y="74.91199999999998" width="31.759999999999998" height="7.896000000000015" fill="#333"><title>Màn 20 · Tinh nhuệ/Trùm: 7</title></rect><text x="782.3199999999999" y="70.91199999999998" font-size="10" text-anchor="middle" fill="#444">196</text><text x="782.3199999999999" y="310" font-size="11" text-anchor="middle" fill="#c0392b" font-weight="700">20</text><rect x="804.1999999999999" y="223.808" width="31.759999999999998" height="72.19200000000001" fill="#9aa3ad"><title>Màn 21 · Rỉ Sét: 64</title></rect><rect x="804.1999999999999" y="214.784" width="31.759999999999998" height="9.024000000000001" fill="#3c7fc4"><title>Màn 21 · Bot Gác: 8</title></rect><rect x="804.1999999999999" y="194.48000000000002" width="31.759999999999998" height="20.303999999999974" fill="#f2b51a"><title>Màn 21 · Bánh Xe: 18</title></rect><rect x="804.1999999999999" y="187.712" width="31.759999999999998" height="6.768000000000029" fill="#e8433a"><title>Màn 21 · Bot Ném Ốc: 6</title></rect><rect x="804.1999999999999" y="185.456" width="31.759999999999998" height="2.2560000000000002" fill="#f08a24"><title>Màn 21 · Mũi Khoan: 2</title></rect><rect x="804.1999999999999" y="178.688" width="31.759999999999998" height="6.768000000000001" fill="#b45ae8"><title>Màn 21 · Bot Ghép: 6</title></rect><rect x="804.1999999999999" y="176.43200000000002" width="31.759999999999998" height="2.255999999999972" fill="#333"><title>Màn 21 · Tinh nhuệ/Trùm: 2</title></rect><text x="820.0799999999999" y="172.43200000000002" font-size="10" text-anchor="middle" fill="#444">106</text><text x="820.0799999999999" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">21</text><rect x="841.9599999999999" y="242.984" width="31.759999999999998" height="53.01599999999999" fill="#9aa3ad"><title>Màn 22 · Rỉ Sét: 47</title></rect><rect x="841.9599999999999" y="229.448" width="31.759999999999998" height="13.536000000000001" fill="#3c7fc4"><title>Màn 22 · Bot Gác: 12</title></rect><rect x="841.9599999999999" y="189.96800000000002" width="31.759999999999998" height="39.47999999999999" fill="#f2b51a"><title>Màn 22 · Bánh Xe: 35</title></rect><rect x="841.9599999999999" y="178.688" width="31.759999999999998" height="11.28000000000003" fill="#e8433a"><title>Màn 22 · Bot Ném Ốc: 10</title></rect><rect x="841.9599999999999" y="171.92000000000002" width="31.759999999999998" height="6.767999999999972" fill="#f08a24"><title>Màn 22 · Mũi Khoan: 6</title></rect><rect x="841.9599999999999" y="169.664" width="31.759999999999998" height="2.2560000000000286" fill="#b45ae8"><title>Màn 22 · Bot Ghép: 2</title></rect><rect x="841.9599999999999" y="168.536" width="31.759999999999998" height="1.127999999999986" fill="#3fbf8a"><title>Màn 22 · Thợ Lắp: 1</title></rect><rect x="841.9599999999999" y="166.28" width="31.759999999999998" height="2.2560000000000002" fill="#333"><title>Màn 22 · Tinh nhuệ/Trùm: 2</title></rect><text x="857.8399999999999" y="162.28" font-size="10" text-anchor="middle" fill="#444">115</text><text x="857.8399999999999" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">22</text><rect x="879.7199999999999" y="206.888" width="31.759999999999998" height="89.112" fill="#9aa3ad"><title>Màn 23 · Rỉ Sét: 79</title></rect><rect x="879.7199999999999" y="191.096" width="31.759999999999998" height="15.792000000000002" fill="#3c7fc4"><title>Màn 23 · Bot Gác: 14</title></rect><rect x="879.7199999999999" y="151.61599999999999" width="31.759999999999998" height="39.48000000000002" fill="#f2b51a"><title>Màn 23 · Bánh Xe: 35</title></rect><rect x="879.7199999999999" y="150.488" width="31.759999999999998" height="1.127999999999986" fill="#e8433a"><title>Màn 23 · Bot Ném Ốc: 1</title></rect><rect x="879.7199999999999" y="148.232" width="31.759999999999998" height="2.2560000000000002" fill="#f08a24"><title>Màn 23 · Mũi Khoan: 2</title></rect><rect x="879.7199999999999" y="147.10399999999998" width="31.759999999999998" height="1.1280000000000143" fill="#b45ae8"><title>Màn 23 · Bot Ghép: 1</title></rect><rect x="879.7199999999999" y="144.84799999999998" width="31.759999999999998" height="2.2560000000000002" fill="#3fbf8a"><title>Màn 23 · Thợ Lắp: 2</title></rect><rect x="879.7199999999999" y="141.464" width="31.759999999999998" height="3.383999999999986" fill="#333"><title>Màn 23 · Tinh nhuệ/Trùm: 3</title></rect><text x="895.5999999999999" y="137.464" font-size="10" text-anchor="middle" fill="#444">137</text><text x="895.5999999999999" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">23</text><rect x="917.4799999999999" y="179.816" width="31.759999999999998" height="116.184" fill="#9aa3ad"><title>Màn 24 · Rỉ Sét: 103</title></rect><rect x="917.4799999999999" y="176.43200000000002" width="31.759999999999998" height="3.383999999999986" fill="#3c7fc4"><title>Màn 24 · Bot Gác: 3</title></rect><rect x="917.4799999999999" y="157.256" width="31.759999999999998" height="19.176000000000016" fill="#f2b51a"><title>Màn 24 · Bánh Xe: 17</title></rect><rect x="917.4799999999999" y="155" width="31.759999999999998" height="2.2560000000000002" fill="#b45ae8"><title>Màn 24 · Bot Ghép: 2</title></rect><rect x="917.4799999999999" y="150.488" width="31.759999999999998" height="4.5120000000000005" fill="#3fbf8a"><title>Màn 24 · Thợ Lắp: 4</title></rect><rect x="917.4799999999999" y="145.976" width="31.759999999999998" height="4.5120000000000005" fill="#333"><title>Màn 24 · Tinh nhuệ/Trùm: 4</title></rect><text x="933.3599999999999" y="141.976" font-size="10" text-anchor="middle" fill="#444">133</text><text x="933.3599999999999" y="310" font-size="11" text-anchor="middle" fill="#555" font-weight="400">24</text><rect x="955.24" y="144.84799999999998" width="31.759999999999998" height="151.15200000000002" fill="#9aa3ad"><title>Màn 25 · Rỉ Sét: 134</title></rect><rect x="955.24" y="126.80000000000001" width="31.759999999999998" height="18.047999999999973" fill="#3c7fc4"><title>Màn 25 · Bot Gác: 16</title></rect><rect x="955.24" y="65.888" width="31.759999999999998" height="60.912000000000006" fill="#f2b51a"><title>Màn 25 · Bánh Xe: 54</title></rect><rect x="955.24" y="52.352000000000004" width="31.759999999999998" height="13.536000000000001" fill="#e8433a"><title>Màn 25 · Bot Ném Ốc: 12</title></rect><rect x="955.24" y="44.45599999999999" width="31.759999999999998" height="7.896000000000015" fill="#f08a24"><title>Màn 25 · Mũi Khoan: 7</title></rect><rect x="955.24" y="43.328" width="31.759999999999998" height="1.127999999999986" fill="#b45ae8"><title>Màn 25 · Bot Ghép: 1</title></rect><rect x="955.24" y="41.072" width="31.759999999999998" height="2.2560000000000002" fill="#3fbf8a"><title>Màn 25 · Thợ Lắp: 2</title></rect><rect x="955.24" y="36.56" width="31.759999999999998" height="4.5120000000000005" fill="#333"><title>Màn 25 · Tinh nhuệ/Trùm: 4</title></rect><text x="971.12" y="32.56" font-size="10" text-anchor="middle" fill="#444">230</text><text x="971.12" y="310" font-size="11" text-anchor="middle" fill="#c0392b" font-weight="700">25</text><text x="523" y="326" font-size="12" text-anchor="middle" fill="#555">màn (đỏ = màn trùm)</text><rect x="46" y="340" width="12" height="12" fill="#9aa3ad"/><text x="62" y="350" font-size="12" fill="#333">Rỉ Sét</text><rect x="158" y="340" width="12" height="12" fill="#3c7fc4"/><text x="174" y="350" font-size="12" fill="#333">Bot Gác</text><rect x="270" y="340" width="12" height="12" fill="#f2b51a"/><text x="286" y="350" font-size="12" fill="#333">Bánh Xe</text><rect x="382" y="340" width="12" height="12" fill="#e8433a"/><text x="398" y="350" font-size="12" fill="#333">Bot Ném Ốc</text><rect x="494" y="340" width="12" height="12" fill="#f08a24"/><text x="510" y="350" font-size="12" fill="#333">Mũi Khoan</text><rect x="606" y="340" width="12" height="12" fill="#b45ae8"/><text x="622" y="350" font-size="12" fill="#333">Bot Ghép</text><rect x="718" y="340" width="12" height="12" fill="#3fbf8a"/><text x="734" y="350" font-size="12" fill="#333">Thợ Lắp</text><rect x="830" y="340" width="12" height="12" fill="#333"/><text x="846" y="350" font-size="12" fill="#333">Tinh nhuệ / Trùm</text></svg>
+<table class="small"><thead><tr><th>Màn</th><th>Vùng</th><th>Đợt</th><th>Cổng</th><th>Ô xây</th><th>Robot</th><th>Trùm</th><th>Thành phần</th><th>Ốc cả màn</th><th>Bánh răng khi thắng</th></tr></thead><tbody><tr><td>1</td><td>Xưởng Lắp Ráp</td><td>5</td><td>3</td><td>4</td><td>22</td><td>—</td><td>Rỉ Sét 10, Bánh Xe 7, Bot Gác 4, Bot Gác tinh nhuệ 1</td><td>34</td><td>60</td></tr><tr><td>2</td><td>Xưởng Lắp Ráp</td><td>8</td><td>4</td><td>10</td><td>49</td><td>—</td><td>Rỉ Sét 32, Bot Gác 8, Bot Ném Ốc 5, Bánh Xe 2, Bot Ném Ốc tinh nhuệ 1, Bánh Xe tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>3</td><td>Xưởng Lắp Ráp</td><td>8</td><td>4</td><td>10</td><td>64</td><td>—</td><td>Rỉ Sét 47, Bot Gác 7, Bánh Xe 6, Bot Ném Ốc 3, Bot Gác tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>4</td><td>Xưởng Lắp Ráp</td><td>8</td><td>4</td><td>10</td><td>50</td><td>—</td><td>Rỉ Sét 32, Bot Ném Ốc 9, Bot Gác 4, Bánh Xe 2, Mũi Khoan 1, Mũi Khoan tinh nhuệ 1, Bot Gác tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>5</td><td>Xưởng Lắp Ráp</td><td>12</td><td>4</td><td>10</td><td>129</td><td><b>Máy Ép</b></td><td>Rỉ Sét 96, Bánh Xe 19, Bot Gác 8, Bot Ném Ốc 4, Rỉ Sét tinh nhuệ 1, Máy Ép 1</td><td>153</td><td>144</td></tr><tr><td>6</td><td>Bãi Phế Liệu</td><td>8</td><td>4</td><td>11</td><td>60</td><td>—</td><td>Rỉ Sét 35, Bánh Xe 14, Bot Ném Ốc 3, Bot Gác 3, Mũi Khoan 2, Bot Ghép 1, Bot Ghép tinh nhuệ 1, Bot Ném Ốc tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>7</td><td>Bãi Phế Liệu</td><td>8</td><td>4</td><td>11</td><td>59</td><td>—</td><td>Rỉ Sét 28, Bánh Xe 17, Bot Gác 9, Bot Ném Ốc 3, Bot Ghép tinh nhuệ 1, Mũi Khoan tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>8</td><td>Bãi Phế Liệu</td><td>8</td><td>4</td><td>11</td><td>74</td><td>—</td><td>Rỉ Sét 49, Bánh Xe 8, Bot Gác 8, Bot Ném Ốc 3, Thợ Lắp 2, Thợ Lắp tinh nhuệ 1, Rỉ Sét tinh nhuệ 1, Mũi Khoan 1, Bot Ghép 1</td><td>73</td><td>96</td></tr><tr><td>9</td><td>Bãi Phế Liệu</td><td>8</td><td>4</td><td>11</td><td>80</td><td>—</td><td>Rỉ Sét 37, Bánh Xe 27, Bot Gác 8, Bot Ném Ốc 4, Mũi Khoan 2, Bot Gác tinh nhuệ 1, Bot Ném Ốc tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>10</td><td>Bãi Phế Liệu</td><td>12</td><td>4</td><td>11</td><td>148</td><td><b>Tháp Rải Đạn</b></td><td>Rỉ Sét 80, Bánh Xe 49, Bot Ném Ốc 8, Bot Gác 4, Thợ Lắp 4, Bot Ghép 1, Bot Gác tinh nhuệ 1, Tháp Rải Đạn 1</td><td>153</td><td>144</td></tr><tr><td>11</td><td>Kho Linh Kiện</td><td>8</td><td>4</td><td>12</td><td>81</td><td>—</td><td>Rỉ Sét 53, Bánh Xe 7, Thợ Lắp 7, Bot Gác 6, Bot Ném Ốc 4, Bánh Xe tinh nhuệ 2, Mũi Khoan 1, Bot Ném Ốc tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>12</td><td>Kho Linh Kiện</td><td>8</td><td>4</td><td>12</td><td>100</td><td>—</td><td>Rỉ Sét 69, Bánh Xe 13, Bot Gác 12, Bot Ném Ốc 2, Bot Ghép 2, Mũi Khoan 1, Mũi Khoan tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>13</td><td>Kho Linh Kiện</td><td>8</td><td>4</td><td>12</td><td>84</td><td>—</td><td>Rỉ Sét 51, Bánh Xe 18, Bot Ném Ốc 5, Bot Gác 3, Bot Gác tinh nhuệ 2, Mũi Khoan 2, Thợ Lắp 1, Thợ Lắp tinh nhuệ 1, Rỉ Sét tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>14</td><td>Kho Linh Kiện</td><td>8</td><td>4</td><td>12</td><td>100</td><td>—</td><td>Rỉ Sét 76, Bot Gác 11, Bot Ném Ốc 5, Bánh Xe 4, Bot Ghép tinh nhuệ 1, Bánh Xe tinh nhuệ 1, Bot Gác tinh nhuệ 1, Mũi Khoan 1</td><td>73</td><td>96</td></tr><tr><td>15</td><td>Kho Linh Kiện</td><td>12</td><td>4</td><td>12</td><td>146</td><td><b>Lò Nung</b></td><td>Rỉ Sét 97, Bánh Xe 19, Bot Ném Ốc 10, Bot Gác 8, Bot Ghép 4, Mũi Khoan 3, Mũi Khoan tinh nhuệ 1, Bot Gác tinh nhuệ 1, Thợ Lắp 1, Bot Ghép tinh nhuệ 1, Lò Nung 1</td><td>153</td><td>144</td></tr><tr><td>16</td><td>Bể Dầu Thải</td><td>8</td><td>5</td><td>10</td><td>99</td><td>—</td><td>Rỉ Sét 78, Bánh Xe 7, Bot Gác 5, Bot Ném Ốc 5, Thợ Lắp tinh nhuệ 1, Bot Ném Ốc tinh nhuệ 1, Mũi Khoan tinh nhuệ 1, Bot Ghép 1</td><td>73</td><td>96</td></tr><tr><td>17</td><td>Bể Dầu Thải</td><td>8</td><td>5</td><td>10</td><td>112</td><td>—</td><td>Rỉ Sét 92, Bánh Xe 10, Mũi Khoan 4, Bot Gác 3, Thợ Lắp tinh nhuệ 2, Rỉ Sét tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>18</td><td>Bể Dầu Thải</td><td>8</td><td>5</td><td>10</td><td>114</td><td>—</td><td>Rỉ Sét 63, Bánh Xe 19, Bot Gác 14, Bot Ném Ốc 9, Bot Ghép 5, Mũi Khoan 2, Thợ Lắp 1, Bánh Xe tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>19</td><td>Bể Dầu Thải</td><td>8</td><td>5</td><td>10</td><td>121</td><td>—</td><td>Rỉ Sét 68, Bánh Xe 34, Bot Gác 8, Bot Ném Ốc 6, Bot Ghép 2, Mũi Khoan tinh nhuệ 1, Bot Ném Ốc tinh nhuệ 1, Mũi Khoan 1</td><td>73</td><td>96</td></tr><tr><td>20</td><td>Bể Dầu Thải</td><td>12</td><td>5</td><td>10</td><td>196</td><td><b>Bộ Đôi Ghép</b></td><td>Rỉ Sét 124, Bánh Xe 42, Bot Gác 12, Bot Ném Ốc 9, Bot Gác tinh nhuệ 4, Bot Ghép 1, Thợ Lắp tinh nhuệ 1, Bánh Xe tinh nhuệ 1, Thợ Lắp 1, Bộ Đôi Ghép 1</td><td>153</td><td>144</td></tr><tr><td>21</td><td>Phòng Máy Lạnh</td><td>8</td><td>6</td><td>11</td><td>106</td><td>—</td><td>Rỉ Sét 64, Bánh Xe 18, Bot Gác 8, Bot Ghép 6, Bot Ném Ốc 6, Mũi Khoan 2, Bot Ghép tinh nhuệ 1, Thợ Lắp tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>22</td><td>Phòng Máy Lạnh</td><td>8</td><td>6</td><td>11</td><td>115</td><td>—</td><td>Rỉ Sét 47, Bánh Xe 35, Bot Gác 12, Bot Ném Ốc 10, Mũi Khoan 6, Bot Ghép 2, Thợ Lắp 1, Mũi Khoan tinh nhuệ 1, Rỉ Sét tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>23</td><td>Phòng Máy Lạnh</td><td>8</td><td>6</td><td>11</td><td>137</td><td>—</td><td>Rỉ Sét 79, Bánh Xe 35, Bot Gác 14, Mũi Khoan 2, Thợ Lắp 2, Rỉ Sét tinh nhuệ 1, Bot Ném Ốc 1, Bot Gác tinh nhuệ 1, Mũi Khoan tinh nhuệ 1, Bot Ghép 1</td><td>73</td><td>96</td></tr><tr><td>24</td><td>Phòng Máy Lạnh</td><td>8</td><td>6</td><td>11</td><td>133</td><td>—</td><td>Rỉ Sét 103, Bánh Xe 17, Thợ Lắp 4, Bot Gác 3, Bot Ghép 2, Bot Ném Ốc tinh nhuệ 1, Bánh Xe tinh nhuệ 1, Bot Ghép tinh nhuệ 1, Mũi Khoan tinh nhuệ 1</td><td>73</td><td>96</td></tr><tr><td>25</td><td>Phòng Máy Lạnh</td><td>12</td><td>6</td><td>11</td><td>230</td><td><b>Siêu Cỗ Máy</b></td><td>Rỉ Sét 134, Bánh Xe 54, Bot Gác 16, Bot Ném Ốc 12, Mũi Khoan 7, Thợ Lắp 2, Bot Ghép 1, Bot Ném Ốc tinh nhuệ 1, Bot Gác tinh nhuệ 1, Thợ Lắp tinh nhuệ 1, Siêu Cỗ Máy 1</td><td>153</td><td>144</td></tr></tbody></table>
+<p>Độ khó tăng bằng số lượng, loại robot mới (Bot Ném Ốc từ màn 2, Mũi Khoan màn 4, Bot Ghép màn 6, Thợ Lắp màn 8), số cổng (3 → 6) và trùm; máu từng loại không tăng theo màn. Đỉnh: màn 25 (230 robot). Đợt dày nhất: màn 24 đợt 7 (33 robot).</p>
+<h3>Bot cân bằng (<code>npm run sim</code>)</h3>
+<table class=""><thead><tr><th>Bot</th><th>Kết quả</th></tr></thead><tbody><tr><td>Bot giỏi (né tốt, xây đủ, mua thẻ rẻ nhất)</td><td>Qua cả 25 màn; phần lớn màn thắng ngay lần 1–2; màn 15 và 22 cần 4 lần, màn 25 cần 8 lần; ~108 phút chơi</td></tr><tr><td>Bot yếu (đứng gần, ít né)</td><td>Qua màn 1 ngay, màn 2 sau 3 lần, màn 3 sau 9 lần, kẹt ở màn 4 (12 lần) → phải nâng cấp thêm</td></tr></tbody></table></section>
+<section id="economy"><h2>10. Kinh tế và nâng cấp</h2>
+
+<h3>Trong trận</h3>
+<pre>ốc_đầu_màn        = 10
+thưởng_sạch_đợt(w) = 2·w + 1           (nút hiện "CHIẾN! +(2w+1)")
+tổng_ốc_màn(n đợt) = 10 + Σ_{w=1..n−1}(2w+1) = 9 + n²   → màn 1: 34, màn thường: 73, màn trùm: 153
+giá_nâng_công_trình = 2 × giá_dựng   (cổng 3→6, tấm 4→8, tháp laser/hàn 5→10, pháo plasma 6→12)
+robot hỏng: 0 ốc   ·   nghỉ giữa đợt: hồi 25% máu</pre>
+<h3>Ngoài trận (meta)</h3>
+<pre>bánh_răng = 12 × số_đợt_đã_qua × (1 + thẻ_Bánh_răng%/100)   (thắng hay thua đều nhận)
+giá_thẻ_thứ_n = 5 + 15·n                    (20, 35, 50, 65 …)
+tổng_100_thẻ = 76.250 bánh răng
+giá_trị = 1 + bonus%/100                    (vd. giáp = 150 × (1 + 4·cấp/100))</pre>
+<svg class="chart" viewBox="0 0 1000 280" role="img" aria-label="Tổng bánh răng để mua n thẻ"><line x1="64" x2="980" y1="246" y2="246" stroke="#eee"/><text x="58" y="250" font-size="11" text-anchor="end" fill="#777">0</text><line x1="64" x2="980" y1="188" y2="188" stroke="#eee"/><text x="58" y="192" font-size="11" text-anchor="end" fill="#777">20.000</text><line x1="64" x2="980" y1="130" y2="130" stroke="#eee"/><text x="58" y="134" font-size="11" text-anchor="end" fill="#777">40.000</text><line x1="64" x2="980" y1="72" y2="72" stroke="#eee"/><text x="58" y="76" font-size="11" text-anchor="end" fill="#777">60.000</text><line x1="64" x2="980" y1="14" y2="14" stroke="#eee"/><text x="58" y="18" font-size="11" text-anchor="end" fill="#777">80.000</text><polyline fill="none" stroke="#2b4a6f" stroke-width="3" points="64,246 73.16,245.942 82.32,245.8405 91.48,245.6955 100.64,245.507 109.80000000000001,245.275 118.96000000000001,244.9995 128.12,244.6805 137.28,244.318 146.44,243.912 155.60000000000002,243.4625 164.76,242.9695 173.92000000000002,242.433 183.07999999999998,241.853 192.24,241.2295 201.4,240.5625 210.56,239.852 219.72,239.098 228.88,238.3005 238.04,237.4595 247.20000000000002,236.575 256.36,235.647 265.52,234.6755 274.68,233.6605 283.84000000000003,232.602 293,231.5 302.15999999999997,230.3545 311.32000000000005,229.1655 320.48,227.933 329.64,226.657 338.8,225.3375 347.96,223.9745 357.12,222.56799999999998 366.28000000000003,221.118 375.44,219.6245 384.59999999999997,218.0875 393.76,216.507 402.92,214.883 412.08,213.2155 421.24,211.5045 430.40000000000003,209.75 439.56,207.952 448.71999999999997,206.1105 457.88,204.2255 467.04,202.297 476.2,200.325 485.36,198.3095 494.52,196.2505 503.68,194.148 512.8399999999999,192.002 522,189.8125 531.1600000000001,187.5795 540.3199999999999,185.303 549.48,182.983 558.6400000000001,180.6195 567.8000000000001,178.2125 576.96,175.762 586.12,173.268 595.28,170.7305 604.4399999999999,168.1495 613.6,165.525 622.76,162.857 631.92,160.1455 641.08,157.3905 650.24,154.59199999999998 659.4,151.75 668.5600000000001,148.86450000000002 677.72,145.9355 686.88,142.96300000000002 696.04,139.947 705.1999999999999,136.8875 714.36,133.7845 723.52,130.63799999999998 732.68,127.448 741.84,124.21450000000002 751,120.9375 760.16,117.61700000000002 769.32,114.25299999999999 778.48,110.84550000000002 787.64,107.39450000000002 796.8000000000001,103.89999999999998 805.96,100.362 815.12,96.78049999999999 824.28,93.15549999999999 833.4399999999999,89.487 842.6,85.77499999999998 851.76,82.01950000000002 860.92,78.22050000000002 870.08,74.37799999999999 879.24,70.49200000000002 888.4,66.5625 897.5600000000001,62.589500000000015 906.72,58.57300000000001 915.88,54.513000000000005 925.04,50.40949999999998 934.1999999999999,46.26249999999999 943.36,42.072 952.52,37.837999999999994 961.68,33.56049999999999 970.84,29.239499999999992 980,24.875"/><line x1="64" x2="980" y1="238.4484" y2="238.4484" stroke="#e8433a" stroke-dasharray="6 4"/><text x="72" y="106.80000000000001" font-size="13" fill="#c0392b">↓ 2.604 bánh răng = phá đảo 25 màn Thường một lần (mua được 17 thẻ)</text><text x="155.60000000000002" y="262" font-size="11" text-anchor="middle" fill="#555">10</text><text x="219.72" y="262" font-size="11" text-anchor="middle" fill="#555">17</text><text x="293" y="262" font-size="11" text-anchor="middle" fill="#555">25</text><text x="522" y="262" font-size="11" text-anchor="middle" fill="#555">50</text><text x="980" y="262" font-size="11" text-anchor="middle" fill="#555">100</text><text x="532" y="276" font-size="12" text-anchor="middle" fill="#555">số lần mua thẻ (n)</text></svg>
+<figure><div class="shot" style="max-width:290px"><img src="img/ic_currency.png" alt="Hai loại tiền: ốc (trong trận) và bánh răng (meta)" loading="lazy"></div><figcaption>Hai loại tiền: ốc (trong trận) và bánh răng (meta)</figcaption></figure>
+<table class=""><thead><tr><th>Tiền tệ</th><th>Nguồn</th><th>Dùng cho</th></tr></thead><tbody><tr><td>Ốc (lục giác xanh xám)</td><td>10 đầu màn + (2w+1) mỗi đợt</td><td>Dựng / nâng công trình; mất khi hết trận</td></tr><tr><td>Bánh răng (vàng)</td><td>12 × đợt đã qua</td><td>Mua thẻ nâng cấp vĩnh viễn</td></tr></tbody></table>
+<h3>Nâng cấp vĩnh viễn (10 thẻ, mỗi thẻ tối đa cấp 10)</h3>
+<figure><div class="shot" style="max-width:660px"><img src="img/14_upgrade_icons.png" alt="10 thẻ nâng cấp" loading="lazy"></div><figcaption>10 thẻ nâng cấp</figcaption></figure>
+<table class=""><thead><tr><th>Thẻ</th><th>Mỗi cấp</th><th>Cấp tối đa</th><th>Tối đa</th></tr></thead><tbody><tr><td>Giáp robot</td><td>+4%</td><td>10</td><td>+40%</td></tr><tr><td>Sát thương súng tia</td><td>+5%</td><td>10</td><td>+50%</td></tr><tr><td>Tỉ lệ chí mạng</td><td>+1,5%</td><td>10</td><td>+15%</td></tr><tr><td>ST chí mạng</td><td>+10%</td><td>10</td><td>+100%</td></tr><tr><td>Độ bền cổng thép</td><td>+5%</td><td>10</td><td>+50%</td></tr><tr><td>ST tháp & bẫy</td><td>+4%</td><td>10</td><td>+40%</td></tr><tr><td>Chí mạng công trình</td><td>+1,5%</td><td>10</td><td>+15%</td></tr><tr><td>ST chí mạng CT</td><td>+10%</td><td>10</td><td>+100%</td></tr><tr><td>Nạp đạn CT</td><td>−2,5% thời gian nạp</td><td>10</td><td>−25%</td></tr><tr><td>Bánh răng mỗi trận</td><td>+4%</td><td>10</td><td>+40%</td></tr></tbody></table>
+<p>Mỗi lần mua mở 3 thẻ ngẫu nhiên (chưa tối đa), chọn 1; được đổi bộ 1 lần mỗi lần mua. Giá tăng chung cho mọi thẻ: một lần phá đảo 25 màn Thường (217 đợt → 2.604 bánh răng) mua được ~17 thẻ; tối đa hết cần 76.250 → chơi lại màn cũ và chế độ Khó là nguồn chính kéo dài vòng đời.</p></section>
+<section id="meta"><h2>11. Hệ thống meta</h2>
+<table class=""><thead><tr><th>Lớp</th><th>Nội dung</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Tiến trình màn</td><td>25 màn tuyến tính, mở tuần tự; chọn lại màn cũ bằng mũi tên</td><td>Thẻ màn hiện robot đặc trưng, màn trùm có nhãn TRÙM</td></tr><tr><td>Độ khó</td><td>Thường / Khó (mở ở màn 15)</td><td>Khó: robot +15% máu, +40% sát thương; tiến trình riêng</td></tr><tr><td>Thẻ nâng cấp</td><td>10 thẻ × 10 cấp, giá 5 + 15n</td><td>Lật thẻ từ lưới úp</td></tr><tr><td>Lượt miễn phí</td><td>Qua màn trùm lần đầu (mỗi độ khó) → +1 lượt</td><td>Tối đa 10 lượt cả game; nút xanh lá có dấu “!”</td></tr><tr><td>Vũ khí trong trận</td><td>7 vũ khí, chọn 1 trong 3 sau đợt 1</td><td>Không giữ giữa các trận</td></tr><tr><td>Công trình</td><td>6 loại, ô đặt sẵn theo bản đồ</td><td>Không có cây công nghệ ngoài trận</td></tr><tr><td>Không có</td><td>Đăng nhập hằng ngày, nhiệm vụ, skin, cửa hàng tiền thật, quảng cáo</td><td>Meta gọn, tập trung vào trận</td></tr></tbody></table></section>
+<section id="skilltree"><h2>12. Cây kỹ năng</h2>
+<p>Game không có cây kỹ năng nhiều nhánh; vai trò đó do 10 thẻ nâng cấp (mục 10) đảm nhận: 4 thẻ cho robo kỹ sư (giáp, sát thương, tỉ lệ và sát thương chí mạng), 5 thẻ cho công trình (độ bền cổng, sát thương, chí mạng, sát thương chí mạng, nạp đạn), 1 thẻ cho thu nhập. Không có XP hay cấp nhân vật. Mở khoá duy nhất theo tiến trình là chế độ Khó ở màn 15.</p></section>
+<section id="rewards"><h2>13. Phần thưởng</h2>
+<figure><div class="shot"><img src="img/ui13_thang.png" alt="Màn CHIẾN THẮNG" loading="lazy"></div><figcaption>Màn CHIẾN THẮNG</figcaption></figure>
+<table class=""><thead><tr><th>Thưởng</th><th>Giá trị</th><th>Điều kiện</th></tr></thead><tbody><tr><td>Sạch đợt (trong trận)</td><td>+2·w+1 ốc</td><td>Hỏng hết robot đợt w</td></tr><tr><td>Kết thúc màn</td><td>12 bánh răng × số đợt đã qua (vd. màn 1 thắng: 60; màn thường thắng: 96; màn trùm thắng: 144); thẻ “Bánh răng mỗi trận” cộng thêm tới +40%</td><td>Thắng hoặc thua</td></tr><tr><td>Lượt nâng cấp miễn phí</td><td>1 thẻ</td><td>Qua màn trùm lần đầu</td></tr><tr><td>Khởi động lại</td><td>Hồi đầy máu 1 lần/trận</td><td>Miễn phí, bấm “Khởi động”</td></tr></tbody></table><p>Không có tỉ lệ rơi đồ, đăng nhập hằng ngày hay thành tựu.</p></section>
+<section id="shop"><h2>14. Cửa hàng và giá</h2>
+<p>Không có cửa hàng tiền thật. “Cửa hàng” duy nhất là màn Nâng cấp: nút <b>Nâng cấp</b> (5 + 15n bánh răng) và nút <b>Miễn phí</b> (dùng lượt miễn phí). Thẻ mở ngẫu nhiên, đổi bộ được 1 lần.</p><figure><div class="shot"><img src="img/ui06_upgrades.png" alt="Màn Nâng cấp" loading="lazy"></div><figcaption>Màn Nâng cấp</figcaption></figure></section>
+<section id="uiux"><h2>15. UI/UX từng màn</h2>
+<p class="note">Cách đọc: số đỏ trên ảnh = thành phần giao diện; khung cam “!” = điểm cần lưu ý. Ảnh chụp ở 1280×720, tiếng Việt.</p>
+<h3 id="ui1">15.1 Hướng dẫn (màn 1)</h3><figure><div class="shot"><img src="img/ui01_tutorial.png" alt="15.1 Hướng dẫn (màn 1)" loading="lazy"><span class="mk" style="left:29%;top:9%">1</span><span class="mk" style="left:66%;top:35%">2</span><span class="mk" style="left:47%;top:53%">3</span><span class="mk" style="left:85%;top:15%">4</span><span class="mk" style="left:84%;top:7%">5</span><span class="mk" style="left:9%;top:7%">6</span></div><figcaption>15.1 Hướng dẫn (màn 1)</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Phím WASD / mũi tên</td><td>Hiện trên sân, tự ẩn khi đã đi; trên cảm ứng đổi thành “Kéo trên sân để di chuyển”</td></tr><tr><td>2</td><td>Ô cổng thép (giá 3)</td><td>Viền đứt + giá + hình — đọc ngay “đây là chỗ xây”</td></tr><tr><td>3</td><td>“Đứng đây để dựng cổng thép” + mũi tên nhún</td><td>Dạy cơ chế đứng-để-xây bằng một câu</td></tr><tr><td>4</td><td>Cổng robot + số lượng</td><td>Biết trước hướng và số robot đợt tới</td></tr><tr><td>5</td><td>Ốc trong trận</td><td>Góc phải trên</td></tr><tr><td>6</td><td>Tạm dừng</td><td>Góc trái trên</td></tr></tbody></table>
+<h3 id="ui2">15.2 Giai đoạn xây (HUD)</h3><figure><div class="shot"><img src="img/ui02_build.png" alt="15.2 Giai đoạn xây (HUD)" loading="lazy"><span class="mk" style="left:42%;top:5%">1</span><span class="mk" style="left:83%;top:7%">2</span><span class="mk" style="left:9%;top:17%">3</span><span class="mk" style="left:72%;top:35%">4</span><span class="mk" style="left:36%;top:42%">5</span><span class="mk" style="left:54%;top:48%">6</span><span class="mk" style="left:79%;top:78%">7</span><span class="mk warn" style="left:74%;top:25%">!</span></div><figcaption>15.2 Giai đoạn xây (HUD)</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Đợt x/y</td><td>Tiến độ màn</td></tr><tr><td>2</td><td>Ốc trong trận</td><td>Số to cạnh icon lục giác</td></tr><tr><td>3</td><td>Cổng ra robot</td><td>Vòng đỏ + mặt robot + số lượng — lên kế hoạch phòng thủ</td></tr><tr><td>4</td><td>Ô nâng cấp</td><td>Giá 2× + mũi tên lên, ngay cạnh công trình</td></tr><tr><td>5</td><td>Ô xây chưa dựng</td><td>Giá + hình công trình; xám “Thiếu ốc” khi không đủ</td></tr><tr><td>6</td><td>Robo kỹ sư</td><td>Đứng yên trên ô để xây (vòng tiến độ)</td></tr><tr><td>7</td><td>CHIẾN! +ốc / TRÙM</td><td>Nút vàng; đổi đỏ khi đợt trùm</td></tr><tr><td>!</td><td>Ô sát nhau</td><td>Ô xây/nâng ở gần nhau, dễ đứng nhầm khi đi ngang — được giảm bằng điều kiện tốc độ &lt; 25 px/s</td></tr></tbody></table>
+<h3 id="ui3">15.3 Chiến đấu</h3><figure><div class="shot"><img src="img/night_battle.png" alt="15.3 Chiến đấu" loading="lazy"><span class="mk" style="left:39%;top:5%">1</span><span class="mk" style="left:53%;top:42%">2</span><span class="mk" style="left:32%;top:44%">3</span><span class="mk" style="left:45%;top:14%">4</span><span class="mk" style="left:81%;top:47%">5</span><span class="mk" style="left:9%;top:7%">6</span></div><figcaption>15.3 Chiến đấu</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Đợt + “Còn n robot”</td><td>Đếm ngược số robot còn lại</td></tr><tr><td>2</td><td>Robo kỹ sư + vòng tầm bắn</td><td>Vòng mờ cho biết tầm súng hiện tại</td></tr><tr><td>3</td><td>Số sát thương</td><td>Phản hồi tức thì (tắt được)</td></tr><tr><td>4</td><td>Công trình đang nạp</td><td>Vòng xanh lá quanh đầu tháp cho biết thời gian nạp</td></tr><tr><td>5</td><td>Tháp laser cấp 2</td><td>Viền vàng = đã nâng</td></tr><tr><td>6</td><td>Tạm dừng</td><td></td></tr></tbody></table>
+<h3 id="ui4">15.4 Chọn vũ khí (sau đợt 1)</h3><figure><div class="shot"><img src="img/ui04_choosegun.png" alt="15.4 Chọn vũ khí (sau đợt 1)" loading="lazy"><span class="mk" style="left:20%;top:26%">1</span><span class="mk" style="left:42%;top:26%">2</span><span class="mk" style="left:64%;top:26%">3</span><span class="mk" style="left:18%;top:64%">4</span><span class="mk" style="left:38%;top:75%">5</span></div><figcaption>15.4 Chọn vũ khí (sau đợt 1)</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Thẻ vũ khí 1</td><td>Tên + hình + một câu mô tả</td></tr><tr><td>2</td><td>Thẻ vũ khí 2</td><td></td></tr><tr><td>3</td><td>Thẻ vũ khí 3</td><td></td></tr><tr><td>4</td><td>Sát thương/giây + tầm</td><td>Số liệu ngay trên thẻ để so sánh nhanh</td></tr><tr><td>5</td><td>Đổi vũ khí</td><td>1 lần mỗi trận, miễn phí</td></tr></tbody></table>
+<h3 id="ui5">15.5 Sảnh (chọn màn)</h3><figure><div class="shot"><img src="img/ui05_home.png" alt="15.5 Sảnh (chọn màn)" loading="lazy"><span class="mk" style="left:10%;top:8%">1</span><span class="mk" style="left:33%;top:17%">2</span><span class="mk" style="left:45%;top:33%">3</span><span class="mk" style="left:74%;top:42%">4</span><span class="mk" style="left:5%;top:30%">5</span><span class="mk" style="left:5%;top:50%">6</span><span class="mk" style="left:83%;top:7%">7</span><span class="mk" style="left:80%;top:66%">8</span><span class="mk" style="left:78%;top:82%">9</span></div><figcaption>15.5 Sảnh (chọn màn)</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Cài đặt</td><td></td></tr><tr><td>2</td><td>Tên màn + độ khó</td><td>“12. Kho Linh Kiện · Độ khó: Thường”</td></tr><tr><td>3</td><td>Thẻ màn hiện tại</td><td>Robot đặc trưng đứng trên đảo, nổi nhẹ; nhãn TRÙM ở màn trùm</td></tr><tr><td>4</td><td>Màn kế (khoá) / mũi tên</td><td>Mũi tên nhích qua lại mời chuyển màn</td></tr><tr><td>5</td><td>Tab Sảnh</td><td></td></tr><tr><td>6</td><td>Tab Nâng cấp + dấu “!”</td><td>Báo có thể mua</td></tr><tr><td>7</td><td>Bánh răng</td><td></td></tr><tr><td>8</td><td>Độ khó</td><td></td></tr><tr><td>9</td><td>Vào trận</td><td>Nút vàng lớn góc phải dưới — vùng ngón cái, có nhịp + vệt sáng</td></tr></tbody></table>
+<h3 id="ui6">15.6 Nâng cấp</h3><figure><div class="shot"><img src="img/ui06_upgrades.png" alt="15.6 Nâng cấp" loading="lazy"><span class="mk" style="left:22%;top:14%">1</span><span class="mk" style="left:28%;top:72%">2</span><span class="mk" style="left:56%;top:72%">3</span><span class="mk" style="left:83%;top:7%">4</span></div><figcaption>15.6 Nâng cấp</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Lưới 10 thẻ</td><td>Thẻ chưa mở úp “?”, thẻ đã mở hiện cấp + %</td></tr><tr><td>2</td><td>Nâng cấp (giá)</td><td>Xám + số đỏ khi thiếu bánh răng</td></tr><tr><td>3</td><td>Miễn phí (còn n lượt)</td><td>Xanh lá + “!” khi có lượt</td></tr><tr><td>4</td><td>Bánh răng</td><td></td></tr></tbody></table>
+<h3 id="ui7">15.7 Chọn thẻ nâng cấp</h3><figure><div class="shot"><img src="img/ui07_pickupgrade.png" alt="15.7 Chọn thẻ nâng cấp" loading="lazy"><span class="mk" style="left:25%;top:40%">1</span><span class="mk" style="left:26%;top:27%">2</span><span class="mk" style="left:29%;top:48%">3</span><span class="mk" style="left:39%;top:68%">4</span><span class="mk" style="left:83%;top:7%">5</span></div><figcaption>15.7 Chọn thẻ nâng cấp</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Thẻ</td><td>Icon + % + tên</td></tr><tr><td>2</td><td>Cấp sẽ đạt</td><td>Ruy-băng góc trái</td></tr><tr><td>3</td><td>Bonus mỗi cấp</td><td></td></tr><tr><td>4</td><td>Đổi bộ thẻ</td><td>1 lần mỗi lần mua</td></tr><tr><td>5</td><td>Bánh răng đã trừ</td><td></td></tr></tbody></table>
+<h3 id="ui8">15.8 Sau khi mở thẻ</h3><figure><div class="shot"><img src="img/ui08_upgrades_after.png" alt="15.8 Sau khi mở thẻ" loading="lazy"></div><figcaption>15.8 Sau khi mở thẻ</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Thẻ đã mở</td><td>Lật ngửa ở vị trí cố định trong lưới</td></tr><tr><td>2</td><td>Giá kế tiếp</td><td>Tăng 15 mỗi lần; chữ đỏ khi không đủ</td></tr></tbody></table>
+<h3 id="ui9">15.9 Cài đặt</h3><figure><div class="shot"><img src="img/ui09_settings.png" alt="15.9 Cài đặt" loading="lazy"></div><figcaption>15.9 Cài đặt</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Ngôn ngữ / Language: VI | EN</td><td>Đổi ngay, không mất trận</td></tr><tr><td>2</td><td>Nhạc</td><td></td></tr><tr><td>3</td><td>Âm thanh</td><td></td></tr><tr><td>4</td><td>Hiện số sát thương</td><td>Giảm nhiễu khi đông robot</td></tr><tr><td>5</td><td>Cần điều khiển nổi</td><td></td></tr><tr><td>6</td><td>Xong</td><td></td></tr></tbody></table>
+<h3 id="ui10">15.10 Chọn độ khó</h3><figure><div class="shot"><img src="img/ui10_difficulty.png" alt="15.10 Chọn độ khó" loading="lazy"></div><figcaption>15.10 Chọn độ khó</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Thường</td><td></td></tr><tr><td>2</td><td>Khó (khoá đến màn 15)</td><td>Ghi rõ hệ số máu / sát thương</td></tr><tr><td>3</td><td>Đóng</td><td></td></tr></tbody></table>
+<h3 id="ui11">15.11 Tạm dừng</h3><figure><div class="shot"><img src="img/ui11_pause.png" alt="15.11 Tạm dừng" loading="lazy"></div><figcaption>15.11 Tạm dừng</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Các công tắc cài đặt</td><td>Dùng lại khung Cài đặt</td></tr><tr><td>2</td><td>Về sảnh</td><td></td></tr><tr><td>3</td><td>Chơi tiếp</td><td>Nút nổi bật</td></tr></tbody></table>
+<h3 id="ui12">15.12 Khởi động lại</h3><figure><div class="shot"><img src="img/ui12_khoidong.png" alt="15.12 Khởi động lại" loading="lazy"></div><figcaption>15.12 Khởi động lại</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>Khởi động lại?</td><td>1 lần mỗi trận</td></tr><tr><td>2</td><td>Thôi</td><td>Xám, yếu thế</td></tr><tr><td>3</td><td>Khởi động</td><td>Xanh lá, to hơn</td></tr></tbody></table>
+<h3 id="ui13">15.13 Chiến thắng</h3><figure><div class="shot"><img src="img/ui13_thang.png" alt="15.13 Chiến thắng" loading="lazy"></div><figcaption>15.13 Chiến thắng</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>CHIẾN THẮNG</td><td>Đập vào + tia sáng xoay phía sau</td></tr><tr><td>2</td><td>Phần thưởng</td><td>Số bánh răng đếm dần kèm tiếng tích</td></tr><tr><td>3</td><td>Sảnh</td><td></td></tr><tr><td>4</td><td>Nâng cấp</td><td>Đi thẳng tới màn nâng cấp</td></tr><tr><td>5</td><td>Màn tiếp</td><td></td></tr></tbody></table>
+<h3 id="ui14">15.14 Thất bại</h3><figure><div class="shot"><img src="img/ui14_thua.png" alt="15.14 Thất bại" loading="lazy"></div><figcaption>15.14 Thất bại</figcaption></figure><table class=""><thead><tr><th>#</th><th>Thành phần</th><th>Vai trò và nhận xét UX</th></tr></thead><tbody><tr><td>1</td><td>THẤT BẠI</td><td>Tiêu đề rung</td></tr><tr><td>2</td><td>Thưởng vẫn có</td><td>Giảm cảm giác mất trắng</td></tr><tr><td>3</td><td>Mẹo</td><td>Một câu gợi ý cách thủ</td></tr><tr><td>4</td><td>Sảnh / Nâng cấp / Chơi lại</td><td></td></tr></tbody></table>
+<h3>Sảnh theo vùng</h3><div class="row3"><figure><div class="shot"><img src="img/menu_L5.png" alt="Màn 5 · Xưởng Lắp Ráp" loading="lazy"></div><figcaption>Màn 5 · Xưởng Lắp Ráp</figcaption></figure><figure><div class="shot"><img src="img/menu_L10.png" alt="Màn 10 · Bãi Phế Liệu" loading="lazy"></div><figcaption>Màn 10 · Bãi Phế Liệu</figcaption></figure><figure><div class="shot"><img src="img/menu_L15.png" alt="Màn 15 · Kho Linh Kiện" loading="lazy"></div><figcaption>Màn 15 · Kho Linh Kiện</figcaption></figure><figure><div class="shot"><img src="img/menu_L20.png" alt="Màn 20 · Bể Dầu Thải" loading="lazy"></div><figcaption>Màn 20 · Bể Dầu Thải</figcaption></figure><figure><div class="shot"><img src="img/menu_L25.png" alt="Màn 25 · Phòng Máy Lạnh" loading="lazy"></div><figcaption>Màn 25 · Phòng Máy Lạnh</figcaption></figure></div>
+<h3>Điểm mạnh / điểm yếu</h3>
+<table class=""><thead><tr><th>Điểm mạnh</th><th>Điểm yếu</th></tr></thead><tbody><tr><td>Một thao tác (đi lại) điều khiển mọi thứ: xây, né, kéo robot vào bẫy</td><td>Không có số liệu công trình trước khi xây (chỉ giá + hình)</td></tr><tr><td>Cổng báo trước số robot từng hướng → lên kế hoạch rõ</td><td>Thẻ nâng cấp ngẫu nhiên, không chọn trước được thẻ muốn</td></tr><tr><td>Thua vẫn có thưởng, màn 1 không thể kẹt tiền</td><td>Màn trùm 12 đợt dài (3–6 phút)</td></tr><tr><td>Thẻ vũ khí có ST/giây + tầm để so sánh</td><td>Chưa có bảng xếp hạng / thành tựu</td></tr><tr><td>Toàn bộ hình + âm tự sinh → tệp 127 KB, tải tức thì</td><td>Âm thanh tổng hợp đơn giản, chưa có giọng/nhạc thu sẵn</td></tr></tbody></table></section>
+<section id="lessons"><h2>16. Bài học thiết kế</h2>
+
+<h3>Giữ</h3><ul>
+<li>Cơ chế “đứng yên để xây” dạy bằng một câu và một mũi tên; không cần menu xây.</li>
+<li>Nghỉ giữa đợt không giới hạn thời gian + robot ra ngay khi bấm CHIẾN! → người chơi tự điều nhịp.</li>
+<li>Ít hình, nhiều tween: 1 hình/robot đủ cho đi, đánh, trúng, hỏng.</li>
+<li>Thưởng meta theo số đợt đã qua (thắng hay thua) giữ vòng nâng cấp luôn chạy.</li>
+<li>Màn 1 tự bù ốc cho ô vừa mở; nâng cấp công trình chỉ mở ở đợt cuối màn 1 để không làm rối.</li></ul>
+<h3>Có thể làm thêm</h3><ul>
+<li>Hiện số liệu công trình (sát thương, tầm) khi đứng trên ô xây.</li>
+<li>Cho chọn thẻ nâng cấp cụ thể với giá cao hơn bên cạnh lượt ngẫu nhiên.</li>
+<li>Điểm lưu giữa màn trùm (sau đợt 6) để giảm thời gian chơi lại.</li>
+<li>Thêm thành tựu / bảng điểm cho chế độ Khó.</li></ul></section>
+<section id="src"><h2>17. Nguồn</h2>
+<ul>
+<li>Mã nguồn: <code>src/config.ts</code> (mọi số cân bằng), <code>src/logic/sim.ts</code> (mô phỏng), <code>src/logic/waves.ts</code> (sinh đợt), <code>src/logic/maps.ts</code> (bản đồ), <code>src/render/art.ts</code> (hình), <code>src/audio/sfx.ts</code> (âm).</li>
+<li>Bot cân bằng: <code>npm run sim</code> (bot giỏi + bot yếu, chạy trên chính mô phỏng của game).</li>
+<li>Ảnh: <code>node qa/cdp.mjs qa/docshots.mjs</code> (Chrome headless, bản dev). Doc này: <code>npx tsx scripts/make-doc.ts</code>.</li>
+<li>Bản chơi: <code>dist/</code> (deploy tĩnh) và <code>dist-artifact/robo-truc-dem.html</code> (1 tệp).</li></ul></section>
+<section id="json"><h2>18. Game data (JSON)</h2>
+<p>Toàn bộ ở <a href="game_data.json">game_data.json</a>; dưới đây là từng phần.</p>
+<h3>enemies.json</h3><pre class="json">{
+ "rustbot": {
+  "name": "Rỉ Sét",
+  "nameEn": "Rustbucket",
+  "hp": 420,
+  "speed": 100,
+  "dmg": 10,
+  "attackEvery": 1,
+  "range": 6,
+  "radius": 9,
+  "knockback": true,
+  "ranged": null,
+  "boss": false,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": 1,
+  "budgetCost": 1
+ },
+ "sentry": {
+  "name": "Bot Gác",
+  "nameEn": "Sentry",
+  "hp": 440,
+  "speed": 100,
+  "dmg": 8,
+  "attackEvery": 1.15,
+  "range": 200,
+  "radius": 9,
+  "knockback": true,
+  "ranged": "bullet",
+  "boss": false,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": 1,
+  "budgetCost": 1.6
+ },
+ "wheelie": {
+  "name": "Bánh Xe",
+  "nameEn": "Wheelie",
+  "hp": 430,
+  "speed": 150,
+  "dmg": 10,
+  "attackEvery": 0.8,
+  "range": 6,
+  "radius": 9,
+  "knockback": true,
+  "ranged": null,
+  "boss": false,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": 1,
+  "budgetCost": 1.3
+ },
+ "lobber": {
+  "name": "Bot Ném Ốc",
+  "nameEn": "Bolt Lobber",
+  "hp": 540,
+  "speed": 98,
+  "dmg": 18,
+  "attackEvery": 1.5,
+  "range": 170,
+  "radius": 9,
+  "knockback": true,
+  "ranged": "bomb",
+  "boss": false,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": 2,
+  "budgetCost": 2.2
+ },
+ "driller": {
+  "name": "Mũi Khoan",
+  "nameEn": "Driller",
+  "hp": 1800,
+  "speed": 98,
+  "dmg": 20,
+  "attackEvery": 0.8,
+  "range": 8,
+  "radius": 11,
+  "knockback": false,
+  "ranged": null,
+  "boss": false,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": true,
+  "slam": false,
+  "dash": false,
+  "firstLevel": 4,
+  "budgetCost": 4
+ },
+ "splitter": {
+  "name": "Bot Ghép",
+  "nameEn": "Splitter",
+  "hp": 1800,
+  "speed": 100,
+  "dmg": 18,
+  "attackEvery": 1,
+  "range": 6,
+  "radius": 12,
+  "knockback": false,
+  "ranged": null,
+  "boss": false,
+  "splitInto": "splitHalf",
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": 6,
+  "budgetCost": 4.5
+ },
+ "splitHalf": {
+  "name": "Nửa Ghép",
+  "nameEn": "Split Half",
+  "hp": 600,
+  "speed": 112,
+  "dmg": 10,
+  "attackEvery": 1,
+  "range": 6,
+  "radius": 9,
+  "knockback": true,
+  "ranged": null,
+  "boss": false,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": null,
+  "budgetCost": 1
+ },
+ "assembler": {
+  "name": "Thợ Lắp",
+  "nameEn": "Assembler",
+  "hp": 760,
+  "speed": 98,
+  "dmg": 18,
+  "attackEvery": 1.1,
+  "range": 6,
+  "radius": 9,
+  "knockback": true,
+  "ranged": null,
+  "boss": false,
+  "splitInto": null,
+  "summons": true,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": 8,
+  "budgetCost": 3.5
+ },
+ "minibot": {
+  "name": "Bot Con",
+  "nameEn": "Minibot",
+  "hp": 380,
+  "speed": 104,
+  "dmg": 8,
+  "attackEvery": 1,
+  "range": 6,
+  "radius": 8,
+  "knockback": true,
+  "ranged": null,
+  "boss": false,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": null,
+  "budgetCost": 0.8
+ },
+ "crusher": {
+  "name": "Máy Ép",
+  "nameEn": "Crusher",
+  "hp": 7200,
+  "speed": 108,
+  "dmg": 36,
+  "attackEvery": 0.7,
+  "range": 22,
+  "radius": 20,
+  "knockback": false,
+  "ranged": null,
+  "boss": true,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": true,
+  "dash": false,
+  "firstLevel": 5,
+  "budgetCost": 0
+ },
+ "sprayTower": {
+  "name": "Tháp Rải Đạn",
+  "nameEn": "Spray Tower",
+  "hp": 9000,
+  "speed": 106,
+  "dmg": 22,
+  "attackEvery": 0.9,
+  "range": 200,
+  "radius": 20,
+  "knockback": false,
+  "ranged": "spread",
+  "boss": true,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": 10,
+  "budgetCost": 0
+ },
+ "furnace": {
+  "name": "Lò Nung",
+  "nameEn": "Furnace",
+  "hp": 9000,
+  "speed": 92,
+  "dmg": 24,
+  "attackEvery": 1.3,
+  "range": 190,
+  "radius": 24,
+  "knockback": false,
+  "ranged": "bomb",
+  "boss": true,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": 15,
+  "budgetCost": 0
+ },
+ "duoMech": {
+  "name": "Bộ Đôi Ghép",
+  "nameEn": "Duo-Mech",
+  "hp": 8800,
+  "speed": 106,
+  "dmg": 28,
+  "attackEvery": 0.9,
+  "range": 14,
+  "radius": 22,
+  "knockback": false,
+  "ranged": null,
+  "boss": true,
+  "splitInto": "hammerMech",
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": 20,
+  "budgetCost": 0
+ },
+ "hammerMech": {
+  "name": "Bot Búa Lớn",
+  "nameEn": "Hammer Mech",
+  "hp": 3600,
+  "speed": 112,
+  "dmg": 20,
+  "attackEvery": 0.7,
+  "range": 12,
+  "radius": 16,
+  "knockback": false,
+  "ranged": null,
+  "boss": true,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": true,
+  "slam": false,
+  "dash": false,
+  "firstLevel": null,
+  "budgetCost": 0
+ },
+ "gunMech": {
+  "name": "Bot Súng Lớn",
+  "nameEn": "Gun Mech",
+  "hp": 3600,
+  "speed": 112,
+  "dmg": 14,
+  "attackEvery": 0.9,
+  "range": 240,
+  "radius": 16,
+  "knockback": false,
+  "ranged": "bullet",
+  "boss": true,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": false,
+  "firstLevel": null,
+  "budgetCost": 0
+ },
+ "megaframe": {
+  "name": "Siêu Cỗ Máy",
+  "nameEn": "Megaframe",
+  "hp": 12500,
+  "speed": 114,
+  "dmg": 36,
+  "attackEvery": 0.6,
+  "range": 16,
+  "radius": 22,
+  "knockback": false,
+  "ranged": null,
+  "boss": true,
+  "splitInto": null,
+  "summons": false,
+  "breaksBuilds": false,
+  "slam": false,
+  "dash": true,
+  "firstLevel": 25,
+  "budgetCost": 0
+ }
+}</pre><h3>guns.json</h3><pre class="json">{
+ "blaster": {
+  "name": "Súng Tia",
+  "nameEn": "Blaster",
+  "dmg": 220,
+  "shots": 1,
+  "cd": 0.6,
+  "range": 240,
+  "kb": 90,
+  "speed": 720,
+  "recoil": 3,
+  "dps": 367
+ },
+ "spread": {
+  "name": "Súng Chùm",
+  "nameEn": "Spread Blaster",
+  "dmg": 85,
+  "shots": 5,
+  "cd": 1,
+  "range": 190,
+  "kb": 45,
+  "spread": 0.42,
+  "speed": 660,
+  "recoil": 6,
+  "dps": 425
+ },
+ "rail": {
+  "name": "Súng Ray",
+  "nameEn": "Rail Gun",
+  "dmg": 360,
+  "shots": 1,
+  "cd": 1,
+  "range": 620,
+  "kb": 150,
+  "pierce": 3,
+  "speed": 1100,
+  "recoil": 6,
+  "dps": 360
+ },
+ "pulse": {
+  "name": "Súng Xung",
+  "nameEn": "Pulse SMG",
+  "dmg": 70,
+  "shots": 5,
+  "cd": 0.55,
+  "range": 240,
+  "kb": 35,
+  "burstGap": 0.06,
+  "spread": 0.08,
+  "speed": 760,
+  "recoil": 2,
+  "dps": 636
+ },
+ "arc": {
+  "name": "Súng Sét",
+  "nameEn": "Arc Gun",
+  "dmg": 30,
+  "shots": 1,
+  "cd": 1.4,
+  "range": 175,
+  "kb": 12,
+  "beam": 1.4,
+  "pierce": 99,
+  "speed": 0,
+  "recoil": 1,
+  "dps": 150
+ },
+ "plasma": {
+  "name": "Súng Plasma",
+  "nameEn": "Plasma Torch",
+  "dmg": 26,
+  "shots": 1,
+  "cd": 1.5,
+  "range": 165,
+  "kb": 0,
+  "beam": 1.8,
+  "cone": 0.42,
+  "speed": 0,
+  "recoil": 1,
+  "dps": 142
+ },
+ "rocketPod": {
+  "name": "Bệ Tên Lửa",
+  "nameEn": "Rocket Pod",
+  "dmg": 220,
+  "shots": 1,
+  "cd": 1.9,
+  "range": 270,
+  "kb": 110,
+  "aoe": 52,
+  "speed": 460,
+  "recoil": 10,
+  "dps": 116
+ }
+}</pre><h3>traps.json</h3><pre class="json">{
+ "steelGate": {
+  "name": "Cổng Thép",
+  "nameEn": "Steel Gate",
+  "cost": 3,
+  "floor": false,
+  "size": [
+   1,
+   2
+  ],
+  "hp": 260,
+  "upgradeCost": 6,
+  "dps": 0
+ },
+ "shockPlate": {
+  "name": "Tấm Điện",
+  "nameEn": "Shock Plate",
+  "cost": 4,
+  "floor": true,
+  "size": [
+   2,
+   2
+  ],
+  "dmg": 180,
+  "shots": 4,
+  "gap": 0.5,
+  "reload": 9,
+  "upgradeCost": 8,
+  "dps": 65.5
+ },
+ "cryoPlate": {
+  "name": "Tấm Làm Lạnh",
+  "nameEn": "Cryo Plate",
+  "cost": 4,
+  "floor": true,
+  "size": [
+   2,
+   2
+  ],
+  "dmg": 70,
+  "shots": 8,
+  "gap": 0.5,
+  "reload": 10,
+  "freeze": 0.7,
+  "upgradeCost": 8,
+  "dps": 40
+ },
+ "laserTower": {
+  "name": "Tháp Laser",
+  "nameEn": "Laser Tower",
+  "cost": 5,
+  "floor": false,
+  "size": [
+   2,
+   2
+  ],
+  "dmg": 55,
+  "range": 240,
+  "shots": 16,
+  "gap": 0.2,
+  "reload": 6,
+  "upgradeCost": 10,
+  "dps": 95.7
+ },
+ "plasmaCannon": {
+  "name": "Pháo Plasma",
+  "nameEn": "Plasma Cannon",
+  "cost": 6,
+  "floor": false,
+  "size": [
+   2,
+   2
+  ],
+  "dmg": 300,
+  "range": 190,
+  "shots": 6,
+  "gap": 0.3,
+  "reload": 9,
+  "aoe": 44,
+  "upgradeCost": 12,
+  "dps": 166.7
+ },
+ "weldTower": {
+  "name": "Tháp Hàn",
+  "nameEn": "Weld Tower",
+  "cost": 5,
+  "floor": false,
+  "size": [
+   2,
+   2
+  ],
+  "dmg": 12,
+  "range": 170,
+  "shots": 40,
+  "gap": 0.1,
+  "reload": 6,
+  "cone": 0.5,
+  "upgradeCost": 10,
+  "dps": 48
+ }
+}</pre><h3>upgrades.json</h3><pre class="json">[
+ {
+  "id": "heroHp",
+  "name": "Giáp robot",
+  "stepPct": 4,
+  "maxLevel": 10,
+  "maxPct": 40
+ },
+ {
+  "id": "heroDmg",
+  "name": "Sát thương súng tia",
+  "stepPct": 5,
+  "maxLevel": 10,
+  "maxPct": 50
+ },
+ {
+  "id": "heroCrit",
+  "name": "Tỉ lệ chí mạng",
+  "stepPct": 1.5,
+  "maxLevel": 10,
+  "maxPct": 15
+ },
+ {
+  "id": "heroCritDmg",
+  "name": "ST chí mạng",
+  "stepPct": 10,
+  "maxLevel": 10,
+  "maxPct": 100
+ },
+ {
+  "id": "fenceHp",
+  "name": "Độ bền cổng thép",
+  "stepPct": 5,
+  "maxLevel": 10,
+  "maxPct": 50
+ },
+ {
+  "id": "trapDmg",
+  "name": "ST tháp &amp; bẫy",
+  "stepPct": 4,
+  "maxLevel": 10,
+  "maxPct": 40
+ },
+ {
+  "id": "trapCrit",
+  "name": "Chí mạng công trình",
+  "stepPct": 1.5,
+  "maxLevel": 10,
+  "maxPct": 15
+ },
+ {
+  "id": "trapCritDmg",
+  "name": "ST chí mạng CT",
+  "stepPct": 10,
+  "maxLevel": 10,
+  "maxPct": 100
+ },
+ {
+  "id": "trapReload",
+  "name": "Nạp đạn CT",
+  "stepPct": 2.5,
+  "maxLevel": 10,
+  "maxPct": 25
+ },
+ {
+  "id": "income",
+  "name": "Bánh răng mỗi trận",
+  "stepPct": 4,
+  "maxLevel": 10,
+  "maxPct": 40
+ }
+]</pre>
+<h3>levels.json</h3><pre class="json">[
+ {
+  "level": 1,
+  "biome": "assemblyYard",
+  "waves": 5,
+  "gates": 3,
+  "buildSlots": 4,
+  "enemies": 22,
+  "heavies": 1,
+  "boss": null,
+  "boltsTotal": 34,
+  "gearsOnClear": 60
+ },
+ {
+  "level": 2,
+  "biome": "assemblyYard",
+  "waves": 8,
+  "gates": 4,
+  "buildSlots": 10,
+  "enemies": 49,
+  "heavies": 2,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 3,
+  "biome": "assemblyYard",
+  "waves": 8,
+  "gates": 4,
+  "buildSlots": 10,
+  "enemies": 64,
+  "heavies": 1,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 4,
+  "biome": "assemblyYard",
+  "waves": 8,
+  "gates": 4,
+  "buildSlots": 10,
+  "enemies": 50,
+  "heavies": 2,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 5,
+  "biome": "assemblyYard",
+  "waves": 12,
+  "gates": 4,
+  "buildSlots": 10,
+  "enemies": 129,
+  "heavies": 1,
+  "boss": "crusher",
+  "boltsTotal": 153,
+  "gearsOnClear": 144
+ },
+ {
+  "level": 6,
+  "biome": "scrapDunes",
+  "waves": 8,
+  "gates": 4,
+  "buildSlots": 11,
+  "enemies": 60,
+  "heavies": 2,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 7,
+  "biome": "scrapDunes",
+  "waves": 8,
+  "gates": 4,
+  "buildSlots": 11,
+  "enemies": 59,
+  "heavies": 2,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 8,
+  "biome": "scrapDunes",
+  "waves": 8,
+  "gates": 4,
+  "buildSlots": 11,
+  "enemies": 74,
+  "heavies": 2,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 9,
+  "biome": "scrapDunes",
+  "waves": 8,
+  "gates": 4,
+  "buildSlots": 11,
+  "enemies": 80,
+  "heavies": 2,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 10,
+  "biome": "scrapDunes",
+  "waves": 12,
+  "gates": 4,
+  "buildSlots": 11,
+  "enemies": 148,
+  "heavies": 1,
+  "boss": "sprayTower",
+  "boltsTotal": 153,
+  "gearsOnClear": 144
+ },
+ {
+  "level": 11,
+  "biome": "partsDepot",
+  "waves": 8,
+  "gates": 4,
+  "buildSlots": 12,
+  "enemies": 81,
+  "heavies": 3,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 12,
+  "biome": "partsDepot",
+  "waves": 8,
+  "gates": 4,
+  "buildSlots": 12,
+  "enemies": 100,
+  "heavies": 1,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 13,
+  "biome": "partsDepot",
+  "waves": 8,
+  "gates": 4,
+  "buildSlots": 12,
+  "enemies": 84,
+  "heavies": 4,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 14,
+  "biome": "partsDepot",
+  "waves": 8,
+  "gates": 4,
+  "buildSlots": 12,
+  "enemies": 100,
+  "heavies": 3,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 15,
+  "biome": "partsDepot",
+  "waves": 12,
+  "gates": 4,
+  "buildSlots": 12,
+  "enemies": 146,
+  "heavies": 3,
+  "boss": "furnace",
+  "boltsTotal": 153,
+  "gearsOnClear": 144
+ },
+ {
+  "level": 16,
+  "biome": "oilSump",
+  "waves": 8,
+  "gates": 5,
+  "buildSlots": 10,
+  "enemies": 99,
+  "heavies": 3,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 17,
+  "biome": "oilSump",
+  "waves": 8,
+  "gates": 5,
+  "buildSlots": 10,
+  "enemies": 112,
+  "heavies": 3,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 18,
+  "biome": "oilSump",
+  "waves": 8,
+  "gates": 5,
+  "buildSlots": 10,
+  "enemies": 114,
+  "heavies": 1,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 19,
+  "biome": "oilSump",
+  "waves": 8,
+  "gates": 5,
+  "buildSlots": 10,
+  "enemies": 121,
+  "heavies": 2,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 20,
+  "biome": "oilSump",
+  "waves": 12,
+  "gates": 5,
+  "buildSlots": 10,
+  "enemies": 196,
+  "heavies": 6,
+  "boss": "duoMech",
+  "boltsTotal": 153,
+  "gearsOnClear": 144
+ },
+ {
+  "level": 21,
+  "biome": "cryoHall",
+  "waves": 8,
+  "gates": 6,
+  "buildSlots": 11,
+  "enemies": 106,
+  "heavies": 2,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 22,
+  "biome": "cryoHall",
+  "waves": 8,
+  "gates": 6,
+  "buildSlots": 11,
+  "enemies": 115,
+  "heavies": 2,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 23,
+  "biome": "cryoHall",
+  "waves": 8,
+  "gates": 6,
+  "buildSlots": 11,
+  "enemies": 137,
+  "heavies": 3,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 24,
+  "biome": "cryoHall",
+  "waves": 8,
+  "gates": 6,
+  "buildSlots": 11,
+  "enemies": 133,
+  "heavies": 4,
+  "boss": null,
+  "boltsTotal": 73,
+  "gearsOnClear": 96
+ },
+ {
+  "level": 25,
+  "biome": "cryoHall",
+  "waves": 12,
+  "gates": 6,
+  "buildSlots": 11,
+  "enemies": 230,
+  "heavies": 3,
+  "boss": "megaframe",
+  "boltsTotal": 153,
+  "gearsOnClear": 144
+ }
+]</pre><h3>economy.json</h3><pre class="json">{
+ "startBolts": 10,
+ "waveReward": "2·w + 1 ốc sau đợt w",
+ "gearsPerWave": 12,
+ "cardCost": "5 + 15·n bánh răng (lần mua thứ n)",
+ "trapUpgradeMult": 2,
+ "hardUnlockLevel": 15,
+ "hard": {
+  "hp": 1.15,
+  "dmg": 1.4
+ },
+ "crit": {
+  "hero": 0,
+  "trap": 0,
+  "mult": 1.5
+ },
+ "fullClearNormalWaves": 217,
+ "fullClearNormalGears": 2604,
+ "cardsAffordableOneClear": 17,
+ "allCardsCost": 76250,
+ "heavy": {
+  "hpMult": 3,
+  "dmgMult": 1.5,
+  "speedAdd": 10,
+  "size": 1.45,
+  "budgetMult": 5
+ },
+ "enemyMechanics": {
+  "bomb": {
+   "flight": 0.75,
+   "r": 42,
+   "structMult": 2,
+   "speed": 300
+  },
+  "drillMult": 2.5,
+  "summon": {
+   "every": 5,
+   "count": 2,
+   "radius": 230
+  },
+  "dash": {
+   "every": 3.2,
+   "max": 3,
+   "speed": 430,
+   "time": 0.45,
+   "windup": 0.5,
+   "range": 300
+  },
+  "slam": {
+   "every": 2.6,
+   "r": 62,
+   "windup": 0.45
+  },
+  "spawnGap": 0.5,
+  "bossDelay": 6
+ }
+}</pre><h3>controls.json</h3><pre class="json">{
+ "move": {
+  "vmax": 210,
+  "push": 500,
+  "brake": 10,
+  "stopV": 15
+ },
+ "hop": {
+  "time": 0.3,
+  "height": 12,
+  "gap": 3
+ },
+ "player": {
+  "hp": 150,
+  "radius": 9,
+  "buildTime": 0.65,
+  "buildMaxSpeed": 25,
+  "rebootInvuln": 2.5,
+  "hurtInvuln": 0.08
+ },
+ "note": "push·k mỗi tick 1/60 s, k = clamp(1 − v/vmax, 0, 0.8); hãm v −= brake·v·dt"
+}</pre>
+<h3>spawn.json (màn 1 và 5; đủ 25 màn trong tệp)</h3><pre class="json">{
+ "1": [
+  {
+   "wave": 1,
+   "groups": [
+    {
+     "gate": 3,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 3,
+     "delay": 0.6
+    },
+    {
+     "gate": 2,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 1,
+     "delay": 1
+    }
+   ]
+  },
+  {
+   "wave": 2,
+   "groups": [
+    {
+     "gate": 1,
+     "enemy": "sentry",
+     "heavy": false,
+     "count": 1,
+     "delay": 4.31
+    },
+    {
+     "gate": 2,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 2,
+     "delay": 3.08
+    },
+    {
+     "gate": 3,
+     "enemy": "wheelie",
+     "heavy": false,
+     "count": 1,
+     "delay": 2.24
+    }
+   ]
+  },
+  {
+   "wave": 3,
+   "groups": [
+    {
+     "gate": 3,
+     "enemy": "wheelie",
+     "heavy": false,
+     "count": 4,
+     "delay": 2.05
+    },
+    {
+     "gate": 2,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 1,
+     "delay": 3.5
+    },
+    {
+     "gate": 1,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 1,
+     "delay": 3.24
+    }
+   ]
+  },
+  {
+   "wave": 4,
+   "groups": [
+    {
+     "gate": 3,
+     "enemy": "sentry",
+     "heavy": true,
+     "count": 1,
+     "delay": 1.51
+    }
+   ]
+  },
+  {
+   "wave": 5,
+   "groups": [
+    {
+     "gate": 3,
+     "enemy": "sentry",
+     "heavy": false,
+     "count": 2,
+     "delay": 0.58
+    },
+    {
+     "gate": 2,
+     "enemy": "wheelie",
+     "heavy": false,
+     "count": 2,
+     "delay": 4.38
+    },
+    {
+     "gate": 1,
+     "enemy": "sentry",
+     "heavy": false,
+     "count": 1,
+     "delay": 3.3
+    },
+    {
+     "gate": 3,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 1,
+     "delay": 0.65
+    },
+    {
+     "gate": 2,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 1,
+     "delay": 1.87
+    }
+   ]
+  }
+ ],
+ "5": [
+  {
+   "wave": 1,
+   "groups": [
+    {
+     "gate": 4,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 5,
+     "delay": 1.25
+    }
+   ]
+  },
+  {
+   "wave": 2,
+   "groups": [
+    {
+     "gate": 3,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 3,
+     "delay": 4.41
+    },
+    {
+     "gate": 1,
+     "enemy": "sentry",
+     "heavy": false,
+     "count": 2,
+     "delay": 3.32
+    }
+   ]
+  },
+  {
+   "wave": 3,
+   "groups": [
+    {
+     "gate": 1,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 5,
+     "delay": 1.08
+    },
+    {
+     "gate": 4,
+     "enemy": "lobber",
+     "heavy": false,
+     "count": 1,
+     "delay": 3.46
+    }
+   ]
+  },
+  {
+   "wave": 4,
+   "groups": [
+    {
+     "gate": 1,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 5,
+     "delay": 4.3
+    },
+    {
+     "gate": 2,
+     "enemy": "sentry",
+     "heavy": false,
+     "count": 1,
+     "delay": 3.27
+    },
+    {
+     "gate": 1,
+     "enemy": "sentry",
+     "heavy": false,
+     "count": 1,
+     "delay": 0.65
+    },
+    {
+     "gate": 2,
+     "enemy": "wheelie",
+     "heavy": false,
+     "count": 1,
+     "delay": 2.62
+    }
+   ]
+  },
+  {
+   "wave": 5,
+   "groups": [
+    {
+     "gate": 3,
+     "enemy": "sentry",
+     "heavy": false,
+     "count": 3,
+     "delay": 4.17
+    },
+    {
+     "gate": 2,
+     "enemy": "wheelie",
+     "heavy": false,
+     "count": 3,
+     "delay": 2.91
+    },
+    {
+     "gate": 4,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 1,
+     "delay": 3.16
+    },
+    {
+     "gate": 3,
+     "enemy": "lobber",
+     "heavy": false,
+     "count": 1,
+     "delay": 3.21
+    }
+   ]
+  },
+  {
+   "wave": 6,
+   "groups": [
+    {
+     "gate": 1,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 6,
+     "delay": 4.16
+    },
+    {
+     "gate": 2,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 2,
+     "delay": 3.69
+    },
+    {
+     "gate": 3,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 2,
+     "delay": 2.85
+    },
+    {
+     "gate": 1,
+     "enemy": "lobber",
+     "heavy": false,
+     "count": 1,
+     "delay": 1.49
+    }
+   ]
+  },
+  {
+   "wave": 7,
+   "groups": [
+    {
+     "gate": 4,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 6,
+     "delay": 3.56
+    },
+    {
+     "gate": 3,
+     "enemy": "wheelie",
+     "heavy": false,
+     "count": 3,
+     "delay": 2.94
+    },
+    {
+     "gate": 1,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 2,
+     "delay": 2.37
+    },
+    {
+     "gate": 3,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 1,
+     "delay": 3.01
+    }
+   ]
+  },
+  {
+   "wave": 8,
+   "groups": [
+    {
+     "gate": 3,
+     "enemy": "rustbot",
+     "heavy": true,
+     "count": 1,
+     "delay": 1.64
+    },
+    {
+     "gate": 3,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 6,
+     "delay": 3.95
+    },
+    {
+     "gate": 2,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 3,
+     "delay": 3.3
+    },
+    {
+     "gate": 1,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 1,
+     "delay": 1.28
+    }
+   ]
+  },
+  {
+   "wave": 9,
+   "groups": [
+    {
+     "gate": 4,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 8,
+     "delay": 3.59
+    },
+    {
+     "gate": 3,
+     "enemy": "wheelie",
+     "heavy": false,
+     "count": 5,
+     "delay": 0.79
+    },
+    {
+     "gate": 2,
+     "enemy": "wheelie",
+     "heavy": false,
+     "count": 1,
+     "delay": 4.17
+    }
+   ]
+  },
+  {
+   "wave": 10,
+   "groups": [
+    {
+     "gate": 4,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 11,
+     "delay": 1.06
+    },
+    {
+     "gate": 3,
+     "enemy": "wheelie",
+     "heavy": false,
+     "count": 3,
+     "delay": 2.39
+    },
+    {
+     "gate": 2,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 2,
+     "delay": 2.99
+    },
+    {
+     "gate": 1,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 1,
+     "delay": 3.47
+    }
+   ]
+  },
+  {
+   "wave": 11,
+   "groups": [
+    {
+     "gate": 4,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 12,
+     "delay": 2.23
+    },
+    {
+     "gate": 3,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 3,
+     "delay": 3.34
+    },
+    {
+     "gate": 2,
+     "enemy": "lobber",
+     "heavy": false,
+     "count": 1,
+     "delay": 3.44
+    },
+    {
+     "gate": 1,
+     "enemy": "sentry",
+     "heavy": false,
+     "count": 1,
+     "delay": 1.3
+    }
+   ]
+  },
+  {
+   "wave": 12,
+   "groups": [
+    {
+     "gate": 1,
+     "enemy": "crusher",
+     "heavy": false,
+     "count": 1,
+     "delay": 6
+    },
+    {
+     "gate": 1,
+     "enemy": "rustbot",
+     "heavy": false,
+     "count": 11,
+     "delay": 3.62
+    },
+    {
+     "gate": 2,
+     "enemy": "wheelie",
+     "heavy": false,
+     "count": 2,
+     "delay": 3.89
+    },
+    {
+     "gate": 3,
+     "enemy": "wheelie",
+     "heavy": false,
+     "count": 1,
+     "delay": 2.73
+    }
+   ]
+  }
+ ]
+}</pre></section>
+</main></body></html>
